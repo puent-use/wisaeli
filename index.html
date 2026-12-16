@@ -160,6 +160,7 @@ input{font:800 16px Nunito,system-ui,sans-serif;color:var(--ink);border:3px soli
       </div>
       <div id="roomst">Verbinde mit dem Mehrspieler-Kanal …</div>
       <div id="inst" class="note" style="display:none"></div>
+      <div class="note" style="margin-top:4px;font-size:12px;opacity:.7">Version 4</div>
     </div>
   </div>
 </section>
@@ -480,7 +481,7 @@ function soloRoom(){let pres={};return{name:'solo',presence(p){pres={...pres,...
 function needName(){me.n=cleanName($('name').value);if(!me.n){me.n=CHARS[me.a].n;$('name').value=me.n}saveMe()}
 function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let s='';for(let i=0;i<4;i++)s+=A[Math.floor(Math.random()*A.length)];return s}
 async function enterRoom(code,host){
-  needName();ac();
+  needName();ac();try{document.activeElement&&document.activeElement.blur()}catch{}
   $('roomst').textContent=host?'Erstelle Spiel …':'Verbinde …';
   try{G=await LOBBY.join('pp-'+code.toLowerCase(),host)}catch(e){
     if(host&&e&&e.type==='unavailable-id')return enterRoom(genCode(),true);
@@ -493,7 +494,7 @@ async function enterRoom(code,host){
 $('create').onclick=()=>{if(LOBBY)enterRoom(genCode(),true)};
 $('joinb').onclick=()=>{const c=$('code').value.trim();if(c.length!==4){$('code').focus();return}if(LOBBY)enterRoom(c,false)};
 $('code').onkeydown=e=>{if(e.key==='Enter')$('joinb').click()};
-$('solo').onclick=()=>{needName();ac();G=soloRoom();myPeer='solo';gameCode='';amHost=true;HS=newHS();HS.solo=1;curRid=-1;curPh=null;S=null;
+$('solo').onclick=()=>{needName();ac();try{document.activeElement&&document.activeElement.blur()}catch{}G=soloRoom();myPeer='solo';gameCode='';amHost=true;HS=newHS();HS.solo=1;curRid=-1;curPh=null;S=null;
   HS.pl=[{p:'solo',n:me.n,a:me.a,o:me.o}];HS.sc=[0];setPhase('pick',20000)};
 $('leave').onclick=()=>{try{G&&G.leave()}catch{}G=null;S=null;HS=null;amHost=false;curRid=-1;curPh=null;P=null;LV=null;showScreens()};
 
@@ -812,11 +813,14 @@ function bindBtn(id,k){const b=$(id);const on=e=>{e.preventDefault();if(k==='j'&
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off);b.addEventListener('contextmenu',e=>e.preventDefault())}
 bindBtn('bl','l');bindBtn('br','r');bindBtn('bj','j');
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'j',KeyW:'j',Space:'j'};
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;setTouch(false);
+const typing=e=>{const t=e.target;return t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA')&&t.offsetParent!==null};
+addEventListener('keydown',e=>{if(typing(e))return;setTouch(false);
   if(curPh==='place'&&myItem&&!placed){if(e.code==='KeyR'){e.preventDefault();$('prot').click();return}if(e.code==='Enter'||e.code==='Space'){e.preventDefault();$('pok').click();return}}
   if(curPh==='pick'&&/^Digit[1-9]$/.test(e.code)){const b=document.querySelector(`[data-p="${+e.code.slice(5)-1}"]`);if(b&&!b.disabled)b.click();return}
   const k=KM[e.code];if(!k)return;e.preventDefault();if(k==='j'&&!inp.j)inp.jp=1;inp[k]=1});
-addEventListener('keyup',e=>{const k=KM[e.code];if(k)inp[k]=0});
+addEventListener('keyup',e=>{if(typing(e))return;const k=KM[e.code];if(k){e.preventDefault();inp[k]=0}});
+/* Nach jedem Klick den Fokus vom Knopf nehmen, damit Leertaste/Pfeile nur das Spiel steuern */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b)setTimeout(()=>{if(document.activeElement===b)b.blur()},0)},true);
 addEventListener('blur',()=>{inp.l=inp.r=inp.j=0});
 
 /* ================= HAUPTSCHLEIFE ================= */
@@ -834,7 +838,8 @@ requestAnimationFrame(frame);
 
 /* ---------- App-Installation ---------- */
 if(!window.claude){
-  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+    let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&!G){rl=true;location.reload()}})}
   const standalone=matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches||navigator.standalone;
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   let deferred=null;
