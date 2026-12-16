@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Wisäli</title>
-<meta name="claude:search" content="Wisäli ist ein Party-Jump'n'Run für 2 bis 4 Spieler, jeder auf dem eigenen Handy. In jeder Runde wählt jeder einen Block oder eine Falle, platziert sie im Level, und dann rennen alle als kleine Tiere um die Wette ins Ziel. Punkte gibt es fürs Ankommen, für den ersten Platz und für Fallen, die andere erwischen. Bunte 2D-Welten wie Sommerwiese, Wüstencanyon und Schneegipfel, mit Soundeffekten.">
+<meta name="claude:search" content="Wisäli ist ein Party-Jump'n'Run für 2 bis 4 Spieler, jeder auf dem eigenen Handy. In jeder Runde wählt jeder einen Block oder eine Falle, platziert sie im Level, und dann rennen alle als kleine Tiere um die Wette ins Ziel. Punkte gibt es fürs Ankommen, für den ersten Platz und für Fallen, die andere erwischen. Fallen reichen vom Flammenwerfer bis zum stinkenden Misthaufen. Bunte 2D-Welten wie Sommerwiese, Wüstencanyon und Schneegipfel, mit Soundeffekten.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -334,6 +334,14 @@ const ITEMS={
  gewitter:{n:'Gewitterwolke',k:'t',w:2,h:1,P:3.2,snd:'zap',d:'Lässt Blitze nach unten krachen.',
   body(c,it,T){const{x,y}=it;const{ph}=cyc(it,T,3.2);const warn=ph>2.6&&Math.sin(T*50)>0;c.fillStyle=warn?'#c7cbe0':'#59607a';circ(c,x+.5,y+.55,.38);circ(c,x+1.1,y+.4,.48);circ(c,x+1.6,y+.58,.35);rr(c,x+.15,y+.5,1.7,.4,.2);c.fillStyle='#ffd23a';if(warn){c.globalAlpha=.6;c.fillRect(x+.97,y+1,.06,Math.min(4,it.rng));c.globalAlpha=1}},
   haz(it,T,L,o){const{ph}=cyc(it,T,3.2);if(ph<.3)o.push({k:'bo',x:it.x+.6,y:it.y+.9,w:.8,h:it.rng})}},
+ mist:{n:'Misthaufen',k:'t',w:2,h:1,P:3.6,snd:'stink',d:'Stinkt so fürchterlich, dass man umkippt.',
+  body(c,it,T){const{x,y}=it;
+   c.fillStyle='#5a3a20';c.beginPath();c.moveTo(x+.05,y+1);c.quadraticCurveTo(x+.2,y+.35,x+.7,y+.4);c.quadraticCurveTo(x+1,y+.05,x+1.35,y+.35);c.quadraticCurveTo(x+1.85,y+.4,x+1.95,y+1);c.closePath();c.fill();
+   c.fillStyle='#6f4a2a';ell(c,x+.7,y+.72,.38,.16);ell(c,x+1.35,y+.6,.3,.14);c.fillStyle='#4a2f1f';circ(c,x+1.05,y+.35,.13);
+   c.strokeStyle='#e8c35a';c.lineWidth=.04;c.beginPath();for(const[a,b,d]of[[.35,.62,.3],[1.2,.45,-.25],[1.55,.75,.28],[.8,.88,-.3]]){c.moveTo(x+a,y+b);c.lineTo(x+a+d,y+b-.12)}c.stroke();
+   c.fillStyle='#1d262d';for(let k=0;k<3;k++){const a=T*(4+k)+k*2;circ(c,x+1+Math.cos(a)*(.45+k*.12),y+.05+Math.sin(a*1.3)*.22-k*.08,.035)}
+   c.strokeStyle='rgba(140,190,60,.7)';c.lineWidth=.06;c.lineCap='round';for(let k=0;k<3;k++){const u=((T*.6+k/3)%1),xx=x+.5+k*.5;c.globalAlpha=.8*(1-u);c.beginPath();c.moveTo(xx,y+.3-u*.9);c.quadraticCurveTo(xx+.15,y+.15-u*.9,xx,y-u*.9);c.quadraticCurveTo(xx-.15,y-.15-u*.9,xx,y-.3-u*.9);c.stroke()}c.globalAlpha=1},
+  haz(it,T,L,o){const{ph}=cyc(it,T,3.6);if(ph<1.7){const g=Math.min(1,ph/.45),f=ph>1.3?(1.7-ph)/.4:1;o.push({k:'st',cx:it.x+1,cy:it.y+.1,r:(.6+g*1.25)*f,a:f})}}},
  falle:{n:'Riesen-Mausefalle',k:'t',w:2,h:1,d:'Schnappt zu, wenn du drauftrittst.',
   body(c,it,T,L){const{x,y}=it;const sn=L&&L.snap!=null&&T-L.snap<1.5;const sh=L&&L.trig!=null&&!sn?Math.sin(T*60)*.03:0;c.fillStyle='#c48a4f';rr(c,x,y+.72,2,.28,.06);c.fillStyle='#ffd23a';tri(c,x+1.2,y+.72,x+1.6,y+.72,x+1.4,y+.5);c.strokeStyle='#8f99a2';c.lineWidth=.08;c.beginPath();if(sn){c.moveTo(x+.15,y+.7);c.lineTo(x+1.85,y+.7)}else{c.moveTo(x+.2,y+.72);c.lineTo(x+.2+sh,y+.05);c.lineTo(x+1.0+sh,y+.05);c.lineTo(x+1.0,y+.72)}c.stroke();c.fillStyle='#6b7078';circ(c,x+.15,y+.75,.08)}}
 };
@@ -355,6 +363,7 @@ const SFX={
  spike(){tone(1300,1700,.07,'square',.05)},zap(){noise(.4,.35,2600,0,'highpass');tone(90,40,.45,'sawtooth',.13)},
  click(){tone(1600,1600,.03,'square',.08)},snap(){noise(.08,.4,1800);tone(320,90,.09,'square',.14)},slip(){tone(450,1500,.4,'sine',.1)},
  buzz(){tone(210,230,.35,'sawtooth',.03)},beep(){tone(660,660,.12,'square',.09)},go(){tone(990,990,.35,'square',.09)},
+ stink(){tone(95,55,.6,'sawtooth',.11);tone(70,45,.5,'square',.06,.08);noise(.5,.18,300,0,'lowpass')},
  splash(){noise(.45,.3,700,0,'lowpass')},phase(){tone(520,780,.12,'triangle',.1);tone(780,1040,.12,'triangle',.1,.1)},
  win(){[523,659,784,659,784,1046].forEach((f,i)=>tone(f,f,.2,'square',.08,i*.13))},join(){tone(440,880,.15,'triangle',.1)}};
 function sfx(n){try{SFX[n]&&SFX[n]()}catch{}}
@@ -561,13 +570,13 @@ function land(p,s,imp,T){const it=s.it;if(!it)return;
 function hitR(b,h){return h.r!=null?(()=>{const cx=clamp(h.cx,b[0],b[0]+b[2]),cy=clamp(h.cy,b[1],b[1]+b[3]);return(cx-h.cx)**2+(cy-h.cy)**2<h.r*h.r})():ov(b,[h.x,h.y,h.w,h.h])}
 function hazardsAt(T,run){const out=[];LV.items.forEach((it,i)=>{if(!it.d.haz)return;const o=[];it.d.haz(it,T,Lof(i),o);for(const h of o){h.o=it.o;h.i=i;out.push(h)}});return out}
 function die(by,why){if(P.st)return;P.st=2;P.by=by;P.m='dead';P.dt=nowT();sfx(why==='water'?'splash':'die');burst(P.x,P.y-.4,'#fff',14);
-  const who=by>=0&&S.pl[by]?S.pl[by].n:'';showMsg(why==='water'?'Platsch!':'Erwischt!',by===mySlot()?'von deiner eigenen Falle':who?'Falle von '+who:'',2200)}
+  const who=by>=0&&S.pl[by]?S.pl[by].n:'';showMsg(why==='water'?'Platsch!':why==='st'?'Igitt, Gestank!':'Erwischt!',by===mySlot()?'von deiner eigenen Falle':who?'Falle von '+who:'',2200)}
 function nowT(){return(performance.now()-runT0)/1000}
 function runUpdate(dt){
   const T=nowT();if(!P||T<0)return;
   if(P.st===0){let rem=Math.min(dt,.05);while(rem>0){const h=Math.min(rem,1/120);stepP(P,h,T);rem-=h}
     const b=box(P);const sb=[b[0]+.08,b[1]+.08,b[2]-.16,b[3]-.12];
-    for(const h of hazardsAt(T))if(h.k!=='bo'||true){if(hitR(sb,h)){die(h.o,h.k);break}}
+    for(const h of hazardsAt(T)){const hh=h.k==='st'?{...h,r:h.r*.8}:h;if(hitR(sb,hh)){die(h.o,h.k);break}}
     if(!P.st)LV.items.forEach((it,i)=>{const L=Lof(i);
       if(it.t==='banane'&&P.on&&ov(b,[it.x+.1,it.y+.55,.8,.45])&&!(L.cd>T)){P.slip=.75;P.vx=(Math.abs(P.vx)>.5?Math.sign(P.vx):P.f)*13;L.cd=T+1.4;sfx('slip')}
       if(it.t==='falle'){if(L.snap!=null&&T-L.snap>1.5){L.snap=null;L.trig=null}
@@ -604,6 +613,8 @@ function drawHaz(h,t){
    case'co':{cx.fillStyle='#6b4122';circ(cx,h.cx,h.cy,h.r);cx.fillStyle='#3b2615';circ(cx,h.cx-.08,h.cy-.06,.04);circ(cx,h.cx+.06,h.cy-.08,.04);circ(cx,h.cx,h.cy+.04,.04);break}
    case'sp':{cx.save();cx.translate(h.x+h.w/2,h.y+h.h/2);cx.rotate(h.d*Math.PI/2);cx.fillStyle='#e9f5c8';tri(cx,-.15,-.05,-.15,.05,.16,0);cx.restore();break}
    case'be':{cx.save();cx.translate(h.cx,h.cy);cx.scale(h.f,1);cx.fillStyle='rgba(255,255,255,.8)';ell(cx,-.03,-.14,.09,.06+Math.abs(Math.sin(t*60))*.04);cx.fillStyle='#ffd23a';ell(cx,0,0,.18,.13);cx.fillStyle='#22303a';cx.fillRect(-.06,-.12,.06,.24);cx.fillRect(.06,-.1,.04,.2);circ(cx,.13,-.02,.025);cx.restore();break}
+   case'st':{cx.save();for(let k=0;k<7;k++){const a=k*.9+t*.8,rr_=h.r*(.55+.35*Math.sin(t*3+k));cx.globalAlpha=.32*h.a;cx.fillStyle=k%2?'#9bc53d':'#7aa83a';circ(cx,h.cx+Math.cos(a)*rr_*.6,h.cy+Math.sin(a)*rr_*.5-.1,h.r*.45)}
+     cx.globalAlpha=.75*h.a;cx.strokeStyle='#5d8a2a';cx.lineWidth=.07;cx.lineCap='round';for(let k=0;k<4;k++){const xx=h.cx-h.r*.6+k*h.r*.4,yy=h.cy-h.r*.3;cx.beginPath();cx.moveTo(xx,yy+.25);cx.quadraticCurveTo(xx+.12,yy+.1+Math.sin(t*6+k)*.05,xx,yy-.05);cx.quadraticCurveTo(xx-.12,yy-.2,xx,yy-.35);cx.stroke()}cx.restore();break}
    case'bo':{cx.save();cx.strokeStyle='rgba(255,240,120,.35)';cx.lineWidth=.45;const pts=[];let y=h.y,x=h.x+h.w/2,i=0;while(y<h.y+h.h){pts.push([x,y]);y+=.5;x=h.x+h.w/2+((i++%2)?.25:-.25)*Math.sin(t*90+i)}pts.push([h.x+h.w/2,h.y+h.h]);for(const[lw,col]of[[.45,'rgba(255,240,120,.35)'],[.14,'#fff6a8']]){cx.strokeStyle=col;cx.lineWidth=lw;cx.beginPath();pts.forEach(([a,b],k)=>k?cx.lineTo(a,b):cx.moveTo(a,b));cx.stroke()}cx.restore();break}
   }}
 const smooth={};
