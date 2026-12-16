@@ -160,7 +160,7 @@ input{font:800 16px Nunito,system-ui,sans-serif;color:var(--ink);border:3px soli
       </div>
       <div id="roomst">Verbinde mit dem Mehrspieler-Kanal …</div>
       <div id="inst" class="note" style="display:none"></div>
-      <div class="note" style="margin-top:4px;font-size:12px;opacity:.7">Version 4</div>
+      <div class="note" style="margin-top:4px;font-size:12px;opacity:.7">Version 5</div>
     </div>
   </div>
 </section>
@@ -812,13 +812,20 @@ $('pok').onclick=()=>{if(!myItem||placed||!ghost||!canPlace(myItem,ghost.x,ghost
 function bindBtn(id,k){const b=$(id);const on=e=>{e.preventDefault();if(k==='j'&&!inp.j)inp.jp=1;inp[k]=1;b.classList.add('dn')};const off=e=>{inp[k]=0;b.classList.remove('dn')};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off);b.addEventListener('contextmenu',e=>e.preventDefault())}
 bindBtn('bl','l');bindBtn('br','r');bindBtn('bj','j');
+/* Tasten robust erkennen: über e.code, sonst e.key, sonst keyCode
+   (manche Browser mit Fingerprint-Schutz liefern e.code leer). */
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'j',KeyW:'j',Space:'j'};
+const KK={arrowleft:'l',left:'l',a:'l',arrowright:'r',right:'r',d:'r',arrowup:'j',up:'j',w:'j',' ':'j',spacebar:'j'};
+const KC={37:'l',65:'l',39:'r',68:'r',38:'j',87:'j',32:'j'};
+function keyName(e){const k=(e.key||'').toLowerCase();if(k&&k!=='unidentified'&&k!=='process')return k;const c=e.keyCode||e.which||0;
+  return({37:'arrowleft',39:'arrowright',38:'arrowup',32:' ',13:'enter',82:'r',65:'a',68:'d',87:'w'})[c]||(c>=49&&c<=57?String(c-48):(c>=97&&c<=105?String(c-96):''))}
+function keyOf(e){if(e.code&&KM[e.code])return KM[e.code];return KK[keyName(e)]||KC[e.keyCode||e.which]||null}
 const typing=e=>{const t=e.target;return t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA')&&t.offsetParent!==null};
-addEventListener('keydown',e=>{if(typing(e))return;setTouch(false);
-  if(curPh==='place'&&myItem&&!placed){if(e.code==='KeyR'){e.preventDefault();$('prot').click();return}if(e.code==='Enter'||e.code==='Space'){e.preventDefault();$('pok').click();return}}
-  if(curPh==='pick'&&/^Digit[1-9]$/.test(e.code)){const b=document.querySelector(`[data-p="${+e.code.slice(5)-1}"]`);if(b&&!b.disabled)b.click();return}
-  const k=KM[e.code];if(!k)return;e.preventDefault();if(k==='j'&&!inp.j)inp.jp=1;inp[k]=1});
-addEventListener('keyup',e=>{if(typing(e))return;const k=KM[e.code];if(k){e.preventDefault();inp[k]=0}});
+addEventListener('keydown',e=>{if(typing(e))return;setTouch(false);const kn=keyName(e);
+  if(curPh==='place'&&myItem&&!placed){if(e.code==='KeyR'||kn==='r'){e.preventDefault();$('prot').click();return}if(e.code==='Enter'||e.code==='Space'||kn==='enter'||kn===' '){e.preventDefault();$('pok').click();return}}
+  if(curPh==='pick'){const d=/^Digit[1-9]$/.test(e.code)?+e.code.slice(5):/^[1-9]$/.test(kn)?+kn:0;if(d){const b=document.querySelector(`[data-p="${d-1}"]`);if(b&&!b.disabled)b.click();return}}
+  const k=keyOf(e);if(!k)return;e.preventDefault();if(k==='j'&&!inp.j)inp.jp=1;inp[k]=1},true);
+addEventListener('keyup',e=>{if(typing(e))return;const k=keyOf(e);if(k){e.preventDefault();inp[k]=0}},true);
 /* Nach jedem Klick den Fokus vom Knopf nehmen, damit Leertaste/Pfeile nur das Spiel steuern */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b)setTimeout(()=>{if(document.activeElement===b)b.blur()},0)},true);
 addEventListener('blur',()=>{inp.l=inp.r=inp.j=0});
