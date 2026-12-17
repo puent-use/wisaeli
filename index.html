@@ -174,7 +174,7 @@ input{font:800 16px Nunito,system-ui,sans-serif;color:var(--ink);border:3px soli
       </div>
       <div id="roomst">Verbinde mit dem Mehrspieler-Kanal …</div>
       <div id="inst" class="note" style="display:none"></div>
-      <div class="note" style="margin-top:4px;font-size:12px;opacity:.7">Version 16</div>
+      <div class="note" style="margin-top:4px;font-size:12px;opacity:.7">Version 17</div>
     </div>
   </div>
 </section>
@@ -378,13 +378,13 @@ const WORLDS={
   flora:['#ff6f91','#fff','#ffc21a']},
  /* Höhle (64×36, viermal so groß): oben starten, nach rechts, im Schacht hinunterfallen, unten nach links ins Ziel.
     Einzelne lange Stacheln hängen von der Decke, unten Lava. Die Kamera folgt dem eigenen Spieler. */
- hoehle:{n:'Stachelhöhle',d:'Riesige Höhle, die Kamera folgt dir. Oben starten, nach rechts laufen, in den Schacht fallen und unten nach links ins Ziel. Unten hängen Stacheln von der Decke, darunter ist Lava. Der Teufel jagt alle auf der oberen Ebene; wen er fängt, der wird selbst zum Teufel und jagt mit. Die Holzbrücke lässt sich mit einer Bombe für immer wegsprengen.',W:64,H:36,runS:60,fall:'Autsch, heiß!',sky:['#1a1219','#3a262c'],far:'#2a1d24',near:'#33232a',dirt:'#4a3a3e',dirt2:'#3a2d31',top:'#6e5a5c',water:'#ff6a1a',
+ hoehle:{n:'Stachelhöhle',d:'Riesige Höhle, die Kamera folgt dir. Oben starten, nach rechts laufen, in den Schacht fallen und unten nach links ins Ziel. Unten hängen Stacheln von der Decke, darunter ist Lava. Nach 5 Sekunden jagt der Teufel alle auf der oberen Ebene; wen er fängt, der wird selbst zum Teufel und jagt mit. Die Holzbrücke lässt sich mit einer Bombe für immer wegsprengen.',W:64,H:36,runS:60,fall:'Autsch, heiß!',sky:['#1a1219','#3a262c'],far:'#2a1d24',near:'#33232a',dirt:'#4a3a3e',dirt2:'#3a2d31',top:'#6e5a5c',water:'#ff6a1a',
   /* oben offen; die Wand links ist so hoch, dass man nicht darüber kommt. Holzbrücke br: mit einer Bombe sprengbar, dann für immer weg */
   T:[[0,14,56,.8],[0,-12,1,26],[20,13,2,1],[36,12,2,2],[48,13,3,1],[54,32,10,4],[44,30,6,6],[27,29,6,7],[6,30,9,6]],sp:[7,14],fl:[8,30],
   hz:[[50,33,4,3,'lava'],[33,33,11,3,'lava'],[15,33,12,3,'lava'],[0,33,6,3,'lava'],
    [46.55,14.8,.9,5.75,'stal'],[34.55,14.8,.9,5.5,'stal'],[11.55,14.8,.9,5.75,'stal']],br:[15,29.5,12,.5],
   /* Teufel: wartet hinter dem Start und jagt alle auf der oberen Ebene (x < dvZ[2], y <= dvZ[3]) */
-  devil:[2.6,14],dvZ:[1,0,55.6,14.2],
+  devil:[2.6,14],devilT:5,dvZ:[1,0,55.6,14.2],
   back(g){g.fillStyle='#24181d';g.fillRect(0,14.8,64,22);g.fillStyle='#2e2026';for(let i=0;i<40;i++)ell(g,(i*37.3)%64,8+(i*13.7)%27,1.2+(i%3)*.6,.6+(i%2)*.4)},
   deco(c,w,h){c.fillStyle='#ff9a1f';for(let i=0;i<34;i++){c.globalAlpha=.15+(i%3)*.12;circ(c,(i*97.3%100)/100*w,h*.25+(i*53.1%60)/100*h,1+(i%2))}c.globalAlpha=1},
   tile(g,x,y,ww,hh,w){g.fillStyle=w.dirt;rr(g,x,y,ww,hh+(y+hh>=H?1:0),.3);g.fillStyle=w.dirt2;for(let i=0;i<ww*hh*.6;i++){const px=x+.3+((i*7919+x*31)%997)/997*(ww-.6),py=y+.4+((i*104729+y*17)%991)/991*Math.max(.1,hh-.8);ell(g,px,py,.18,.1)}if(y>0){g.fillStyle=w.top;rr(g,x,y,ww,.22,.1)}},
@@ -397,7 +397,7 @@ const WORLDS={
    for(let j=0;j<hh;j++)for(let i=0;i<ww-1;i++){g.fillStyle=(i*7+j*3)%5===0?'#ffe08a':'#9fc6e8';g.fillRect(x+.45+i,y+.6+j*1,.5,.6)}},
   flora:[]},
  /* Ausgefallen 1: Mondbasis mit wenig Schwerkraft */
- mond:{n:'Mondbasis',d:'Wenig Schwerkraft (0,6-fach), hohe Sprünge. Das Ziel hängt kopfüber an einem Pfeiler von der Decke.',W:46,H:26,grav:.6,flagDown:1,fall:'Ab ins All!',sky:['#04050d','#1b1f3a'],far:'#2c3150',near:'#3a3f5e',dirt:'#8d929c',dirt2:'#6f747e',top:'#c7cbd3',water:'#0b0d1c',
+ mond:{n:'Mondbasis',firstBlocks:1,d:'Wenig Schwerkraft (0,6-fach), hohe Sprünge. Das Ziel hängt kopfüber an einem Pfeiler von der Decke. In der ersten Runde gibt es nur Blöcke, keine Fallen.',W:46,H:26,grav:.6,flagDown:1,fall:'Ab ins All!',sky:['#04050d','#1b1f3a'],far:'#2c3150',near:'#3a3f5e',dirt:'#8d929c',dirt2:'#6f747e',top:'#c7cbd3',water:'#0b0d1c',
   T:[[0,18,7,8],[39,0,7,10]],sp:[3.5,18],fl:[42.5,10],
   deco(c,w,h){c.fillStyle='#fff';for(let i=0;i<90;i++){c.globalAlpha=.3+(i%4)*.18;circ(c,(i*137.5%100)/100*w,(i*71.3%70)/100*h,(i%3)?1:1.6)}c.globalAlpha=1;
    c.fillStyle='#3d8bff';circ(c,w*.55,h*.2,h*.08);c.fillStyle='#4cb83a';ell(c,w*.54,h*.18,h*.035,h*.025);ell(c,w*.57,h*.23,h*.025,h*.02);c.fillStyle='rgba(255,255,255,.6)';ell(c,w*.53,h*.25,h*.03,h*.01)},
@@ -406,7 +406,7 @@ const WORLDS={
   flora:[]},
  /* Ausgefallen 2: Sturmküste. Ein einsamer Leuchtturm: unten auf den Steinen starten, oben in die Laterne hinein (dort ist das Licht und die Fahne).
     Unten kann man durch die Tür hinein, von dort führt aber kein Weg nach oben. Der Wind dreht ständig. */
- sturm:{n:'Sturmküste',d:'Ein Leuchtturm in der Mitte, die Startseite wechselt jede Runde. Alle 10 Sekunden kommt eine Böe für 2 Sekunden; wer sich duckt, bleibt stehen. Im Turm fährt ein Aufzug: Knopf drücken, nach 5 Sekunden geht es los, im Turm unsichtbar bis aufs Dach. Das Ziel ist oben in der Laterne.',W:47,H:26,wind:7,runS:60,fall:'Weggeweht!',sky:['#465d74','#9fb6ca'],far:'#5f7d6c',near:'#557461',dirt:'#6b5a48',dirt2:'#584a3b',top:'#7d7468',water:'#2c5f86',
+ sturm:{n:'Sturmküste',d:'Ein Leuchtturm in der Mitte, die Startseite wechselt jede Runde. Alle 10 Sekunden kommt eine Böe für 2 Sekunden; wer sich duckt, bleibt stehen. Im Turm fährt ein Aufzug: Knopf drücken, nach 5 Sekunden geht es los, im Turm unsichtbar bis aufs Dach. Aussteigen kann man erst ganz oben. Das Ziel ist oben in der Laterne.',W:47,H:26,wind:7,runS:60,fall:'Weggeweht!',sky:['#465d74','#9fb6ca'],far:'#5f7d6c',near:'#557461',dirt:'#6b5a48',dirt2:'#584a3b',top:'#7d7468',water:'#2c5f86',
   T:[[0,22,9,4],[11,23,3,3],[17,22,13,4],[33,23,3,3],[38,22,9,4],[20,10,2.75,8],[24.25,10,2.75,8],[20,18,1,2],[26,18,1,2],[18,9,4.75,1],[24.25,9,4.75,1],[21,5,1.75,1],[24.25,5,1.75,1]],sp:[4.5,22],sp2:[42.5,22],fl:[21.6,9],
   /* Aufzug in der Mitte des Leuchtturms: von unten bis aufs Dach (am Ziel vorbei), fährt 5 s nach dem Knopfdruck los.
      Sichtbar nur unten beim Einstieg; im Turm sieht man weder Aufzug noch Mitfahrer. Knöpfe unten innen und oben auf dem Dach. */
@@ -701,7 +701,9 @@ function readState(){
 function setPhase(ph,ms){HS.ph=ph;HS.rid++;hdl=Date.now()+ms;allDoneAt=0;
   if(ph==='pick'){HS.rd++;const n=HS.pl.length;HS.of=makeOffers(n+2); /* immer 2 Gegenstände mehr als Spieler */HS.tk=HS.pl.map(()=>null)}
 }
-function makeOffers(n){const dis=O(HS).dis;let pool=ITEM_IDS.filter(k=>!dis.includes(k));const sh=a=>a.sort(()=>Math.random()-.5);
+function makeOffers(n){const dis=O(HS).dis;let pool=ITEM_IDS.filter(k=>!dis.includes(k));
+  /* Welten mit firstBlocks: in der ersten Runde nur Blöcke (keine Fallen, keine Bomben) */
+  if(worldOf(HS.w).firstBlocks&&HS.rd===1){let bl=pool.filter(k=>ITEMS[k].k==='b');if(!bl.length)bl=ITEM_IDS.filter(k=>ITEMS[k].k==='b');const sh=a=>a.sort(()=>Math.random()-.5);const out=sh(bl.slice()).slice(0,n);while(out.length<n)out.push(bl[Math.floor(Math.random()*bl.length)]);return out}const sh=a=>a.sort(()=>Math.random()-.5);
   const bombs=pool.filter(k=>ITEMS[k].k==='x'&&HS.it.length>=ITEMS[k].min);pool=pool.filter(k=>ITEMS[k].k!=='x');if(!pool.length)pool=ITEM_IDS.filter(k=>ITEMS[k].k!=='x');
   const out=mkOffers(n,pool,sh);if(bombs.length&&n>1&&Math.random()<.45)out[Math.floor(Math.random()*n)]=bombs[Math.floor(Math.random()*bombs.length)];return out}
 function mkOffers(n,pool,sh){
@@ -809,7 +811,7 @@ function layoutAt(T,force){const L=LV;if(!L||(!force&&((!L.movers.length&&!L.w.l
     if(it.t==='kaktus'){const cx_=it.x+.5,cy_=it.y+.7;it.sr=[ray(it,cx_,it.y-.02,0,-1,RMAX),ray(it,it.x-.02,cy_,-1,0,RMAX),ray(it,it.x+1.02,cy_,1,0,RMAX)]}
     if(it.t==='gewitter')it.rng=ray(it,it.x+1,it.y+1.02,0,1,H+2);
     if(it.t==='kokos'){const d=it.r===2?-1:1;let tl=4;for(let t=.08;t<4;t+=.02){const[px,py]=mapP(it,it.x+.5+d*(.4+6.5*t),it.y+.2-11*t+12.5*t*t);if(py>H+1||px<-1||px>W+1||solidAt(px,py)){tl=t;break}}it.land=tl}}
-  const solids=w.T.map(T=>({x:T[0],y:T[1],w:T[2],h:T[3]}));if(lr)solids.push({x:lr[0],y:lr[1],w:lr[2],h:lr[3],lift:1});if(bridgeOn())solids.push({x:w.br[0],y:w.br[1],w:w.br[2],h:w.br[3],br:1});
+  const solids=w.T.map(T=>({x:T[0],y:T[1],w:T[2],h:T[3]}));if(lr){solids.push({x:lr[0],y:lr[1],w:lr[2],h:lr[3],lift:1});/* während der Fahrt Kabinenwände: aussteigen erst oben */if(liftState(T).mv)for(const cxw of[lr[0]-.12,lr[0]+lr[2]])solids.push({x:cxw,y:lr[1]-3.6,w:.12,h:3.6,cab:1})}if(bridgeOn())solids.push({x:w.br[0],y:w.br[1],w:w.br[2],h:w.br[3],br:1});
   for(const[i,it]of items.entries()){if(it.d.parts){for(const q of it.d.parts(it)){const r=mapR(it,q.x,q.y,q.w,q.h);solids.push({x:r[0],y:r[1],w:r[2],h:r[3],it,i,ow:!!q.ow})}continue}if(it.d.solid||it.d.ow){const r=it.t==='pilz'?mapR(it,it.x,it.y+.15,it.w,.85):it.wr;solids.push({x:r[0],y:r[1],w:r[2],h:r[3],it,i,ow:!!it.d.ow})}}
   L.solids=solids}
 function moverT(){return curPh==='run'?Math.max(0,nowT()):0}
@@ -829,7 +831,7 @@ function liftCarry(p,T){const w=LV.w;if(!w.lift||p.st!==0)return;const L=w.lift,
   if(p.on&&p.onL){p.y=r[1];return}
   if(!ov(box(p),r))return;
   if(p.y-PH*.5<r[1]+.15){p.y=r[1];p.vy=Math.min(0,p.vy);p.on=true;p.onL=true}
-  else{p.y=r[1]+r[3]+PH;p.vy=Math.max(0,p.vy);if(LV.solids.some(s=>!s.lift&&!s.ow&&ov(box(p),[s.x+.05,s.y+.05,s.w-.1,s.h-.1])))die(-1,'crush')}}
+  else{p.y=r[1]+r[3]+PH;p.vy=Math.max(0,p.vy);if(LV.solids.some(s=>!s.lift&&!s.cab&&!s.ow&&ov(box(p),[s.x+.05,s.y+.05,s.w-.1,s.h-.1])))die(-1,'crush')}}
 
 /* Spieler */
 let booms=[];let P=null,local={},runT0=0,myItem=null,ghost=null,gRot=0,placed=null,pickSel=null,curRid=-1,curPh=null,lastCount=-1,partic=[];
@@ -937,7 +939,7 @@ let ape=null,dev=null;
 /* Teufel (Stachelhöhle): ein Zehntel langsamer als die Spieler, bleibt auf der oberen Ebene. Wen er fängt, der wird selbst zum Teufel. */
 const DEVV=RUN*.9;
 function onUpper(x,y){const z=LV.w.dvZ;return!!z&&x>z[0]-1&&x<z[2]&&y<=z[3]}
-function updDevil(dt,T){const w=LV.w;if(!w.devil)return;if(!dev)dev={x:w.devil[0],y:w.devil[1],f:1};if(T<=0)return;
+function updDevil(dt,T){const w=LV.w;if(!w.devil)return;if(!dev)dev={x:w.devil[0],y:w.devil[1],f:1};if(T<(w.devilT||0))return;if(!dev.go){dev.go=1;sfx('ape');showMsg('Der Teufel kommt!','',1200)}
   let tg=null,bd=1e9;for(const p of livePlayers()){if(!onUpper(p.x,p.y))continue;const d=Math.hypot(p.x-dev.x,p.y-dev.y);if(d<bd){bd=d;tg=p}}
   if(tg){const dx=tg.x-dev.x,dy=tg.y-dev.y,d=Math.hypot(dx,dy),v=DEVV*dt;if(d>.02){dev.x+=dx/d*Math.min(v,d);dev.y+=dy/d*Math.min(v,d);if(Math.abs(dx)>.1)dev.f=dx<0?-1:1}}
   const z=w.dvZ;dev.x=clamp(dev.x,z[0]+.4,z[2]-.4);dev.y=clamp(dev.y,4,z[3]-.2);
