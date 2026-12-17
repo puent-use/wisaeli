@@ -148,8 +148,6 @@ input{font:800 16px Nunito,system-ui,sans-serif;color:var(--ink);border:3px soli
 </div>
 
 <div id="tbtns">
-  <button id="mute" aria-label="Ton an/aus"><svg viewBox="0 0 24 24"><path id="mpath" d="M4 9h4l5-4v14l-5-4H4zM16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="#22303a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
-  <button id="memeb" aria-label="Meme-Sounds an/aus" title="Meme-Sounds an/aus" style="width:auto;padding:0 10px;font-size:13px">Meme</button>
   <button id="fs" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="#22303a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div>
 <button id="leave">Verlassen</button>
@@ -176,7 +174,7 @@ input{font:800 16px Nunito,system-ui,sans-serif;color:var(--ink);border:3px soli
       </div>
       <div id="roomst">Verbinde mit dem Mehrspieler-Kanal …</div>
       <div id="inst" class="note" style="display:none"></div>
-      <div class="note" style="margin-top:4px;font-size:12px;opacity:.7">Version 15</div>
+      <div class="note" style="margin-top:4px;font-size:12px;opacity:.7">Version 16</div>
     </div>
   </div>
 </section>
@@ -591,11 +589,10 @@ const MEME={
 let meme=true;try{meme=localStorage.getItem('pp-meme')!=='0'}catch{}
 function sfx(n){try{if(meme&&MEME[n])MEME[n]();else SFX[n]&&SFX[n]()}catch{}}
 addEventListener('pointerdown',()=>ac(),{capture:true,passive:true});
-function setMute(m){muted=m;try{localStorage.setItem('pp-mute',m?'1':'0')}catch{}$('mpath').setAttribute('d',m?'M4 9h4l5-4v14l-5-4H4zM16 9l5 6M21 9l-5 6':'M4 9h4l5-4v14l-5-4H4zM16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13')}
+function setMute(m){muted=m;try{localStorage.setItem('pp-mute',m?'1':'0')}catch{}}
 setMute(muted);
-function setMeme(v){meme=v;try{localStorage.setItem('pp-meme',v?'1':'0')}catch{}$('memeb').style.background=v?'#ffc21a':'#fff';$('memeb').textContent=v?'Meme an':'Meme aus'}
-setMeme(meme);$('memeb').onclick=()=>{setMeme(!meme);sfx('fin')};
-$('mute').onclick=()=>{setMute(!muted);if(!muted)sfx('pick')};
+function setMeme(v){meme=v;try{localStorage.setItem('pp-meme',v?'1':'0')}catch{}}
+setMeme(meme);
 $('fs').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();try{await screen.orientation.lock('landscape')}catch{}}}catch{}};
 
 /* ---------- Profil ---------- */
