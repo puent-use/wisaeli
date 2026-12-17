@@ -76,13 +76,14 @@ input{font:800 16px Nunito,system-ui,sans-serif;color:var(--ink);border:3px soli
 .pc canvas{width:76px;height:76px;background:#bfe8fb;border-radius:12px}
 .pc b{font-size:15px;line-height:1.1;text-align:center}
 .pc small{font-size:13px;line-height:1.25;color:#4d5b66;font-weight:700;text-align:center}
-.pc .tag{font-size:12px;font-weight:900;border-radius:8px;padding:0 8px;border:2px solid var(--line)}
-.pc .tag.t{background:var(--tom);color:#fff}.pc .tag.x{background:#22303a;color:#ffc21a}.pc .tag.b{background:#9ee07f}
+.pc .tag,.sit .tag{font-size:12px;font-weight:900;border-radius:8px;padding:0 8px;border:2px solid var(--line)}
+.pc .tag.t,.sit .tag.t{background:var(--tom);color:#fff}.pc .tag.x,.sit .tag.x{background:#22303a;color:#ffc21a}.pc .tag.b,.sit .tag.b{background:#9ee07f}
 .pc .taken{position:absolute;inset:0;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:16px;text-shadow:0 2px 0 rgba(0,0,0,.4)}
 .pc.mine{background:var(--sun)}
 .hdr{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .timer{font-family:'Lilita One',sans-serif;font-size:28px;background:var(--line);color:#fff;border-radius:12px;padding:0 12px;min-width:56px;text-align:center}
 /* place bar */
+#sett .card{max-height:calc(100vh - 24px);overflow:auto;width:min(760px,100%)}.sitems{display:grid;gap:8px}.sit{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:2px dashed rgba(34,48,58,.15)}.sit .itc{flex:none;width:64px}.sit.off b{opacity:.5}
 #placebar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));display:none;z-index:4;align-items:center;gap:8px;background:var(--paper);border:3px solid var(--line);border-radius:18px;box-shadow:0 5px 0 var(--line);padding:6px 8px;max-width:calc(100% - 16px);flex-wrap:wrap;justify-content:center}
 #placebar.on{display:flex}
 #placebar canvas{width:40px;height:40px}
@@ -157,7 +158,6 @@ input{font:800 16px Nunito,system-ui,sans-serif;color:var(--ink);border:3px soli
   <div class="wrap">
     <div class="title">
       <h1>Wisäli</h1>
-      <p>Jeder baut einen Block oder eine gemeine Falle ins Level. Dann rennen alle los. Wer ankommt, punktet, und wer andere erwischt, auch.</p>
     </div>
     <div class="card">
       <div class="lbl" style="margin-top:0">Dein Name</div>
@@ -176,7 +176,7 @@ input{font:800 16px Nunito,system-ui,sans-serif;color:var(--ink);border:3px soli
       </div>
       <div id="roomst">Verbinde mit dem Mehrspieler-Kanal …</div>
       <div id="inst" class="note" style="display:none"></div>
-      <div class="note" style="margin-top:4px;font-size:12px;opacity:.7">Version 14</div>
+      <div class="note" style="margin-top:4px;font-size:12px;opacity:.7">Version 15</div>
     </div>
   </div>
 </section>
@@ -184,9 +184,17 @@ input{font:800 16px Nunito,system-ui,sans-serif;color:var(--ink);border:3px soli
 <section id="lobby" class="ov"><div class="peekhint">Tippe irgendwo, um den Warteraum wieder zu öffnen</div>
   <div class="card">
     <div class="hdr"><h2 style="font-size:30px">Warteraum</h2><div><span class="note" style="margin:0 6px 0 0">Code</span><span class="bigcode" id="lcode">----</span></div></div>
-    <div class="note">Die anderen öffnen diese Seite auf ihrem Handy und geben den Code ein. 1 bis 4 Spieler. Tippe neben die Tafel, um die Spielwelt anzuschauen.</div>
+    
     <div class="plist" id="lplayers"></div>
     <div id="lhost" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<section id="sett" class="ov">
+  <div class="card">
+    <div class="hdr"><h2 style="font-size:28px">Einstellungen</h2><button id="setx" class="go">Fertig</button></div>
+    <div class="tabs" id="stabs"><button data-st="ton">Ton</button><button data-st="it">Gegenstände</button><button data-st="w">Spielwelten</button><button data-st="r">Regeln</button><button data-st="p">Punkte</button></div>
+    <div id="setc"></div>
   </div>
 </section>
 
@@ -348,19 +356,19 @@ function drawTractor(c,x,y,f,t,m){c.save();c.translate(x,y);c.scale(f<0?-1:1,1);
 /* ---------- SPIELWELTEN ----------
    T = Gelände [x,y,b,h], sp = Startpunkt, fl = Zielfahne */
 const WORLDS={
- wiese:{n:'Sommerwiese',sky:['#6fcdf7','#d8f3ff'],far:'#a8dc84',near:'#7cc95c',dirt:'#8a5a34',dirt2:'#73492a',top:'#5bbd3c',water:'#3aa0e8',
+ wiese:{n:'Sommerwiese',d:'Einfache Welt: Säulen über dem Wasser. Gut zum Einstieg.',sky:['#6fcdf7','#d8f3ff'],far:'#a8dc84',near:'#7cc95c',dirt:'#8a5a34',dirt2:'#73492a',top:'#5bbd3c',water:'#3aa0e8',
   T:[[0,12,6,6],[10,13,2,5],[15,12,2,6],[20,12,2,6],[26,11,6,7]],sp:[2.5,12],fl:[29.5,11],
   deco(c,w,h){c.fillStyle='#fff7b0';circ(c,w*.82,h*.18,h*.09);c.fillStyle='rgba(255,255,255,.85)';for(const[a,b,s]of[[.15,.15,1],[.45,.1,.8],[.65,.24,.7]]){const r=h*.04*s;circ(c,w*a,h*b,r);circ(c,w*a+r,h*b-r*.5,r*1.2);circ(c,w*a+r*2.2,h*b,r)}},
   flora:['#ff6f91','#fff','#ffc21a']},
  /* Schwere Welten: ohne platzierte Blöcke kommt niemand ins Ziel */
- lava:{n:'Lavahöhle',flip:10,fall:'Autsch, heiß!',sky:['#2a0f12','#6a2216'],far:'#3d1a17',near:'#4e211b',dirt:'#3b2b2b',dirt2:'#2a1e1e',top:'#7a5446',water:'#ff6a1a',
+ lava:{n:'Lavahöhle',d:'Alle 10 Sekunden dreht sich die Schwerkraft und alles steht Kopf. Oben gibt es nur zwei Podeste und eure Gegenstände. Das Ziel liegt in einer Höhle hinter der letzten Säule.',flip:10,fall:'Autsch, heiß!',sky:['#2a0f12','#6a2216'],far:'#3d1a17',near:'#4e211b',dirt:'#3b2b2b',dirt2:'#2a1e1e',top:'#7a5446',water:'#ff6a1a',
   /* Alle 10 Sekunden dreht die Schwerkraft. Oben gibt es nur zwei Podeste und die platzierten Gegenstände. Ziel: in der Höhle hinten an der letzten Säule */
   T:[[7,2,4,2],[16,2,5,2],[0,11,5,7],[14,14,2,4],[22,9,6,2],[22,11,3,7],[25,15,3,3],[30,16,2,2]],sp:[2.5,11],fl:[26.5,15],
   back(g){g.fillStyle='#1c0a0b';g.fillRect(25,11,3,4);g.fillStyle='#ff9a1f';for(let i=0;i<5;i++){g.globalAlpha=.25;circ(g,25.5+i*.5,12+(i%2)*.8,.08)}g.globalAlpha=1},
   deco(c,w,h){c.fillStyle='#1c0a0b';for(let i=0;i<14;i++){const x=i/13*w,l=h*(.06+((i*37)%5)/40);c.beginPath();c.moveTo(x-w*.03,0);c.lineTo(x,l);c.lineTo(x+w*.03,0);c.fill()}c.fillStyle='#ffb21a';for(let i=0;i<40;i++){c.globalAlpha=.3+(i%3)*.2;circ(c,(i*97.3%100)/100*w,h*.2+(i*53.1%60)/100*h,1+(i%2))}c.globalAlpha=1},
   flora:['#ff9a1f','#ffd23a']},
  /* Baum: unten Start, oben Ziel. Äste liegen je 5 Felder auseinander: ohne Gegenstände kommt niemand hoch. */
- baum:{n:'Affenbaum',hard:1,runS:80,fall:'Platsch!',sky:['#86d3ff','#e6faff'],far:'#9fd67a',near:'#7cc95c',dirt:'#7a4f2c',dirt2:'#5e3b1f',top:'#4caf3a',water:'#3aa0e8',
+ baum:{n:'Affenbaum',d:'Das Ziel ist oben im Baum. Nach 30 Sekunden wacht der Affe auf und jagt alle.',hard:1,runS:80,fall:'Platsch!',sky:['#86d3ff','#e6faff'],far:'#9fd67a',near:'#7cc95c',dirt:'#7a4f2c',dirt2:'#5e3b1f',top:'#4caf3a',water:'#3aa0e8',
   T:[[0,16,32,2],[2,11,7,1],[23,11,7,1],[11,6,10,1]],sp:[27,16],fl:[16,6],ape:[10.6,16],
   deco(c,w,h){c.fillStyle='#fff7b0';circ(c,w*.88,h*.12,h*.07);c.fillStyle='rgba(255,255,255,.85)';for(const[a,b,s]of[[.08,.1,1],[.6,.06,.8]]){const r=h*.04*s;circ(c,w*a,h*b,r);circ(c,w*a+r,h*b-r*.5,r*1.2);circ(c,w*a+r*2.2,h*b,r)}},
   back(g){g.fillStyle='#3f8f30';for(const[x,y,r]of[[12,4.6,2.6],[16,3.4,3.2],[20,4.6,2.6],[14,6.4,2.2],[18.5,6.4,2.2],[9.5,6,1.6],[22.5,6,1.6]])circ(g,x,y,r);g.fillStyle='#4caf3a';for(const[x,y,r]of[[13,4,1.6],[17,3,1.8],[20,5,1.4]])circ(g,x,y,r);
@@ -372,7 +380,7 @@ const WORLDS={
   flora:['#ff6f91','#fff','#ffc21a']},
  /* Höhle (64×36, viermal so groß): oben starten, nach rechts, im Schacht hinunterfallen, unten nach links ins Ziel.
     Einzelne lange Stacheln hängen von der Decke, unten Lava. Die Kamera folgt dem eigenen Spieler. */
- hoehle:{n:'Stachelhöhle',W:64,H:36,runS:60,fall:'Autsch, heiß!',sky:['#1a1219','#3a262c'],far:'#2a1d24',near:'#33232a',dirt:'#4a3a3e',dirt2:'#3a2d31',top:'#6e5a5c',water:'#ff6a1a',
+ hoehle:{n:'Stachelhöhle',d:'Riesige Höhle, die Kamera folgt dir. Oben starten, nach rechts laufen, in den Schacht fallen und unten nach links ins Ziel. Unten hängen Stacheln von der Decke, darunter ist Lava. Der Teufel jagt alle auf der oberen Ebene; wen er fängt, der wird selbst zum Teufel und jagt mit. Die Holzbrücke lässt sich mit einer Bombe für immer wegsprengen.',W:64,H:36,runS:60,fall:'Autsch, heiß!',sky:['#1a1219','#3a262c'],far:'#2a1d24',near:'#33232a',dirt:'#4a3a3e',dirt2:'#3a2d31',top:'#6e5a5c',water:'#ff6a1a',
   /* oben offen; die Wand links ist so hoch, dass man nicht darüber kommt. Holzbrücke br: mit einer Bombe sprengbar, dann für immer weg */
   T:[[0,14,56,.8],[0,-12,1,26],[20,13,2,1],[36,12,2,2],[48,13,3,1],[54,32,10,4],[44,30,6,6],[27,29,6,7],[6,30,9,6]],sp:[7,14],fl:[8,30],
   hz:[[50,33,4,3,'lava'],[33,33,11,3,'lava'],[15,33,12,3,'lava'],[0,33,6,3,'lava'],
@@ -384,14 +392,14 @@ const WORLDS={
   tile(g,x,y,ww,hh,w){g.fillStyle=w.dirt;rr(g,x,y,ww,hh+(y+hh>=H?1:0),.3);g.fillStyle=w.dirt2;for(let i=0;i<ww*hh*.6;i++){const px=x+.3+((i*7919+x*31)%997)/997*(ww-.6),py=y+.4+((i*104729+y*17)%991)/991*Math.max(.1,hh-.8);ell(g,px,py,.18,.1)}if(y>0){g.fillStyle=w.top;rr(g,x,y,ww,.22,.1)}},
   flora:['#ff9a1f']},
  /* Zwei Wolkenkratzer, weit auseinander: dazwischen muss man selbst bauen */
- stadt:{n:'Wolkenkratzer',hard:1,runS:50,fall:'Huiii … platsch!',sky:['#4f9de0','#d4ecff'],far:'#a9c4dc',near:'#93b1cb',dirt:'#5b6470',dirt2:'#4b535d',top:'#8a95a1',water:'#4b535d',
+ stadt:{n:'Wolkenkratzer',d:'Zwei Hochhäuser weit auseinander. Dazwischen müsst ihr selbst bauen.',hard:1,runS:50,fall:'Huiii … platsch!',sky:['#4f9de0','#d4ecff'],far:'#a9c4dc',near:'#93b1cb',dirt:'#5b6470',dirt2:'#4b535d',top:'#8a95a1',water:'#4b535d',
   T:[[0,6,5,12],[27,6,5,12]],sp:[2.5,6],fl:[29.5,6],
   deco(c,w,h){c.fillStyle='#fff7b0';circ(c,w*.5,h*.14,h*.06);c.fillStyle='rgba(120,150,180,.55)';for(let i=0;i<16;i++){const bw=w*.05,bh=h*(.25+((i*37)%7)/20);c.fillRect(i/16*w+w*.01,h-bh,bw,bh)}},
   tile(g,x,y,ww,hh,w){g.fillStyle='#5b6470';g.fillRect(x,y,ww,hh+1);g.fillStyle='#7c8794';g.fillRect(x-.15,y-.1,ww+.3,.3);g.fillStyle='#3d444d';g.fillRect(x+ww/2-.06,y-1.4,.12,1.3);g.fillStyle='#ff5a4e';circ(g,x+ww/2,y-1.45,.12);
    for(let j=0;j<hh;j++)for(let i=0;i<ww-1;i++){g.fillStyle=(i*7+j*3)%5===0?'#ffe08a':'#9fc6e8';g.fillRect(x+.45+i,y+.6+j*1,.5,.6)}},
   flora:[]},
  /* Ausgefallen 1: Mondbasis mit wenig Schwerkraft */
- mond:{n:'Mondbasis',W:46,H:26,grav:.6,flagDown:1,fall:'Ab ins All!',sky:['#04050d','#1b1f3a'],far:'#2c3150',near:'#3a3f5e',dirt:'#8d929c',dirt2:'#6f747e',top:'#c7cbd3',water:'#0b0d1c',
+ mond:{n:'Mondbasis',d:'Wenig Schwerkraft (0,6-fach), hohe Sprünge. Das Ziel hängt kopfüber an einem Pfeiler von der Decke.',W:46,H:26,grav:.6,flagDown:1,fall:'Ab ins All!',sky:['#04050d','#1b1f3a'],far:'#2c3150',near:'#3a3f5e',dirt:'#8d929c',dirt2:'#6f747e',top:'#c7cbd3',water:'#0b0d1c',
   T:[[0,18,7,8],[39,0,7,10]],sp:[3.5,18],fl:[42.5,10],
   deco(c,w,h){c.fillStyle='#fff';for(let i=0;i<90;i++){c.globalAlpha=.3+(i%4)*.18;circ(c,(i*137.5%100)/100*w,(i*71.3%70)/100*h,(i%3)?1:1.6)}c.globalAlpha=1;
    c.fillStyle='#3d8bff';circ(c,w*.55,h*.2,h*.08);c.fillStyle='#4cb83a';ell(c,w*.54,h*.18,h*.035,h*.025);ell(c,w*.57,h*.23,h*.025,h*.02);c.fillStyle='rgba(255,255,255,.6)';ell(c,w*.53,h*.25,h*.03,h*.01)},
@@ -400,7 +408,7 @@ const WORLDS={
   flora:[]},
  /* Ausgefallen 2: Sturmküste. Ein einsamer Leuchtturm: unten auf den Steinen starten, oben in die Laterne hinein (dort ist das Licht und die Fahne).
     Unten kann man durch die Tür hinein, von dort führt aber kein Weg nach oben. Der Wind dreht ständig. */
- sturm:{n:'Sturmküste',W:47,H:26,wind:7,runS:60,fall:'Weggeweht!',sky:['#465d74','#9fb6ca'],far:'#5f7d6c',near:'#557461',dirt:'#6b5a48',dirt2:'#584a3b',top:'#7d7468',water:'#2c5f86',
+ sturm:{n:'Sturmküste',d:'Ein Leuchtturm in der Mitte, die Startseite wechselt jede Runde. Alle 10 Sekunden kommt eine Böe für 2 Sekunden; wer sich duckt, bleibt stehen. Im Turm fährt ein Aufzug: Knopf drücken, nach 5 Sekunden geht es los, im Turm unsichtbar bis aufs Dach. Das Ziel ist oben in der Laterne.',W:47,H:26,wind:7,runS:60,fall:'Weggeweht!',sky:['#465d74','#9fb6ca'],far:'#5f7d6c',near:'#557461',dirt:'#6b5a48',dirt2:'#584a3b',top:'#7d7468',water:'#2c5f86',
   T:[[0,22,9,4],[11,23,3,3],[17,22,13,4],[33,23,3,3],[38,22,9,4],[20,10,2.75,8],[24.25,10,2.75,8],[20,18,1,2],[26,18,1,2],[18,9,4.75,1],[24.25,9,4.75,1],[21,5,1.75,1],[24.25,5,1.75,1]],sp:[4.5,22],sp2:[42.5,22],fl:[21.6,9],
   /* Aufzug in der Mitte des Leuchtturms: von unten bis aufs Dach (am Ziel vorbei), fährt 5 s nach dem Knopfdruck los.
      Sichtbar nur unten beim Einstieg; im Turm sieht man weder Aufzug noch Mitfahrer. Knöpfe unten innen und oben auf dem Dach. */
@@ -450,7 +458,7 @@ const ITEMS={
  bienen:{n:'Bienenstock',k:'t',w:1,h:1,d:'Bienen kreisen um den Stock.',
   body(c,it){const{x,y}=it;c.fillStyle='#5a3a20';c.fillRect(x+.46,y,.08,.15);c.fillStyle='#f2b51b';ell(c,x+.5,y+.58,.42,.42);c.strokeStyle='#b07a12';c.lineWidth=.07;c.beginPath();for(const yy of[.35,.55,.75]){c.moveTo(x+.12,y+yy);c.lineTo(x+.88,y+yy)}c.stroke();c.fillStyle='#3b2615';ell(c,x+.5,y+.7,.11,.09)},
   haz(it,T,L,o){for(let k=0;k<3;k++){const a=T*2.3+k*2.094,r=1.45+.3*Math.sin(T*3+k);o.push({k:'be',cx:it.x+.5+Math.cos(a)*r,cy:it.y+.5+Math.sin(a)*r*.85,r:.2,f:Math.cos(a+1.57)<0?-1:1})}}},
- kokos:{n:'Fischwerfer',k:'t',w:1,h:1,solid:1,rot:[0,2],P:2.6,snd:'coco',d:'Wirft brennende Fische im hohen Bogen.',
+ kokos:{n:'Fischwerfer',k:'t',w:1,h:1,solid:1,rot:[0,2],P:2.6,snd:'coco',d:'Wirft Fische im hohen Bogen. Wer getroffen wird, ist erledigt. Mit der Regel Feuer brennen die Fische: Sie zünden Holz und Spieler an.',
   body(c,it,T){const{x,y}=it;const d=it.r===2?-1:1;const{ph}=cyc(it,T,2.6);const arm=ph<.2?-1.2+ph*3:ph>2.2?-.2+(ph-2.2)*-1:-.6;c.fillStyle='#5b6470';rr(c,x,y+.45,1,.55,.1);c.fillStyle='#7c8794';c.fillRect(x+.05,y+.5,.9,.08);c.save();c.translate(x+.5,y+.55);c.scale(d,1);c.rotate(arm*.8+.4);c.fillStyle='#3d454c';rr(c,-.05,-.05,.6,.1,.04);c.translate(.55,-.07);fishShape(c,.8);c.restore();c.fillStyle='#22262b';circ(c,x+.5,y+.55,.08)},
   haz(it,T,L,o){const{ph}=cyc(it,T,2.6);const d=it.r===2?-1:1;for(let k=0;k<3;k++){const tau=ph+k*2.6;if(tau<it.land){o.push({k:'co',cx:it.x+.5+d*(.4+6.5*tau),cy:it.y+.2-11*tau+12.5*tau*tau,r:.27,a:Math.atan2(-11+25*tau,d*6.5)})}}}},
  kaktus:{n:'Stachelkaktus',k:'t',w:1,h:2,P:3,snd:'spike',d:'Nicht anfassen! Schießt Stacheln in drei Richtungen.',
@@ -543,7 +551,7 @@ function honeySide(c,it,sd){const{x,y,w,h}=it;c.fillStyle='#e8961a';
 const ITEM_IDS=Object.keys(ITEMS);
 /* aus Holz: brennt bei der Regel Feuer */
 for(const k of['stamm','band','treppe','dreh','lift','falle','armbrust'])ITEMS[k].wood=1;
-const FIRETXT='Feuer: Holz fängt an Flammen, brennenden Fischen und Blitzen Feuer. Wer Brennendes berührt, brennt selbst und überlebt nur noch 5 Sekunden – und kann in der Zeit andere anzünden.';
+const FIRETXT='Alles aus Holz (Holzstamm, Förderband, Holztreppe, Drehblock, Honig-Lift, Mausefalle, Armbrust, Holzbrücke) fängt an Flammen, Fischen, Blitzen und Lava Feuer, und das Feuer springt auf Holz daneben über. Wer Brennendes berührt oder von einem Fisch getroffen wird, brennt und überlebt nur noch 5 Sekunden. In dieser Zeit kann man andere anzünden. Wer es brennend ins Ziel schafft, bekommt trotzdem Punkte.';
 function cyc(it,T,P){const v=T/P+it.po,k=Math.floor(v);return{k,ph:(v-k)*P}}
 function dirRect(it,len,th,k){const r=it.r||0;const[dx,dy]=DIRS[r];const nx=it.nx,ny=it.ny;
   if(dx>0)return{k,x:nx,y:ny-th/2,w:len,h:th,d:r};if(dx<0)return{k,x:nx-len,y:ny-th/2,w:len,h:th,d:r};if(dy>0)return{k,x:nx-th/2,y:ny,w:th,h:len,d:r};return{k,x:nx-th/2,y:ny-len,w:th,h:len,d:r}}
@@ -979,7 +987,7 @@ function runUpdate(dt){
       if(it.t==='falle'){if(L.snap!=null&&T-L.snap>1.5){L.snap=null;L.trig=null}
         const zone=mapR(it,it.x+.1,it.y+.4,1.8,.6);if(L.trig==null&&L.snap==null&&ov(b,zone)){L.trig=T;sfx('click')}
         if(L.trig!=null&&L.snap==null&&T-L.trig>.33){L.snap=T;sfx('snap');if(ov(b,zone))die(it.o,'snap')}}});
-    if(!P.st&&!P.tractor)LV.items.forEach((it,i)=>{if(it.t==='traktor'&&!P.tractor&&!trTaken(i)&&ov(b,it.wr)){P.tractor=true;P.tri=i;Lof(i).taken=1;sfx('motor');burst(it.wr[0]+.5,it.wr[1]+.5,'#5bbd3c',10);showMsg('Eingestiegen!','Kein Wandklettern · Extrapunkte im Ziel',1500)}});
+    if(!P.st&&!P.tractor)LV.items.forEach((it,i)=>{if(it.t==='traktor'&&!P.tractor&&!trTaken(i)&&ov(b,it.wr)){P.tractor=true;P.tri=i;Lof(i).taken=1;sfx('motor');burst(it.wr[0]+.5,it.wr[1]+.5,'#5bbd3c',10);showMsg('Eingestiegen!','',1200)}});
     if(!P.st)for(const z of LV.w.hz||[])if(ov(sb,z)){die(-1,z[4]);break}
     if(!P.st&&P.y>H-.25)die(-1,'water');
     if(!P.st&&P.y>H+3)die(-1,'water');
@@ -1048,7 +1056,7 @@ function drawHaz(h,t){
   switch(h.k){
    case'fl':{const g=cx.createLinearGradient(h.x,h.y,h.d===0||h.d===2?h.x+h.w:h.x,h.d===1||h.d===3?h.y+h.h:h.y);const a=h.d===2||h.d===3;g.addColorStop(a?1:0,'#fff3a0');g.addColorStop(.5,'#ffb21a');g.addColorStop(a?0:1,'rgba(255,79,30,.2)');cx.fillStyle=g;const n=6;for(let i=0;i<n;i++){const u=(i+.5)/n,j=Math.sin(t*30+i*2)*.08;if(h.w>h.h)ell(cx,h.x+h.w*u,h.y+h.h/2+j,h.w/n*.9,h.h/2*(.6+.4*Math.sin(u*3)));else ell(cx,h.x+h.w/2+j,h.y+h.h*u,h.w/2*(.6+.4*Math.sin(u*3)),h.h/n*.9)}break}
    case'ar':{cx.save();cx.translate(h.x+h.w/2,h.y+h.h/2);cx.rotate(h.d*Math.PI/2);cx.fillStyle='#5a3a20';cx.fillRect(-.3,-.03,.55,.06);cx.fillStyle='#c0c6cc';tri(cx,.22,-.09,.22,.09,.36,0);cx.fillStyle='#ff5a4e';tri(cx,-.32,-.09,-.2,0,-.32,.09);cx.restore();break}
-   case'co':{cx.save();cx.translate(h.cx,h.cy);cx.rotate(h.a||0);flames(cx,-.3,0,.35,t,1);fishShape(cx,1.5);cx.restore();break}
+   case'co':{cx.save();cx.translate(h.cx,h.cy);cx.rotate(h.a||0);if(O().fire)flames(cx,-.3,0,.35,t,1);fishShape(cx,1.5);cx.restore();break}
    case'sp':{cx.save();cx.translate(h.x+h.w/2,h.y+h.h/2);cx.rotate(h.d*Math.PI/2);cx.fillStyle='#e9f5c8';tri(cx,-.15,-.05,-.15,.05,.16,0);cx.restore();break}
    case'be':{cx.save();cx.translate(h.cx,h.cy);cx.scale(h.f,1);cx.fillStyle='rgba(255,255,255,.8)';ell(cx,-.03,-.14,.09,.06+Math.abs(Math.sin(t*60))*.04);cx.fillStyle='#ffd23a';ell(cx,0,0,.18,.13);cx.fillStyle='#22303a';cx.fillRect(-.06,-.12,.06,.24);cx.fillRect(.06,-.1,.04,.2);circ(cx,.13,-.02,.025);cx.restore();break}
    case'st':{cx.save();for(let k=0;k<7;k++){const a=k*.9+t*.8,rr_=h.r*(.55+.35*Math.sin(t*3+k));cx.globalAlpha=.32*h.a;cx.fillStyle=k%2?'#9bc53d':'#7aa83a';circ(cx,h.cx+Math.cos(a)*rr_*.6,h.cy+Math.sin(a)*rr_*.5-.1,h.r*.45)}
@@ -1140,7 +1148,7 @@ function menuScene(t){const w=WORLDS.wiese;const demo=[['stamm',6,9,0,-1],['pilz
 let msgTO=0;function showMsg(a,b,ms){const m=$('msg');m.innerHTML=esc(a)+(b?`<small>${esc(b)}</small>`:'');m.classList.add('on');clearTimeout(msgTO);if(ms)msgTO=setTimeout(()=>m.classList.remove('on'),ms)}
 function hideMsg(){$('msg').classList.remove('on')}
 function show(id,on){$(id).classList.toggle('on',!!on)}
-function showScreens(){const ph=G?curPh:null;
+function showScreens(){const ph=G?curPh:null;if(ph!=='lobby')settOpen=false;show('sett',settOpen);
   show('menu',!G);show('lobby',ph==='lobby');show('pick',ph==='pick'&&mySlot()>=0&&!pickDone());show('placebar',ph==='place'&&!!myItem);show('score',ph==='score');show('win',ph==='win');
   show('hud',G&&ph&&ph!=='lobby');show('ctl',ph==='run'&&P&&P.st===0&&touchUI);$('leave').style.display=G?'block':'none';
   if(!G){hideMsg()}checkTurn()}
@@ -1161,7 +1169,7 @@ function enterPhase(){
   refreshUI();showScreens()}
 function findFree(id,r){for(const[x,y]of[[12,8],[13,9],[15,7],[18,8],[10,7],[20,6],[8,5],[14,3],[20,3]]){if(canPlace(id,x,y,S.it,S.w,r))return{x,y}}return{x:13,y:6}}
 
-const GUNTXT='Luftgewehr: Wer 3-mal nacheinander ins Ziel kommt (bei 4 Spielern auch, wer als Einziger ankommt), bekommt ein Luftgewehr. Schießen ab 5 s nach dem Start mit F oder dem Zielknopf. Nach einem Treffer ist es weg.';
+const GUNTXT='Wer 3-mal nacheinander ins Ziel kommt (bei 4 Spielern auch, wer als Einziger ankommt), bekommt ein Luftgewehr. Schießen ab 5 s nach dem Start mit F oder dem Zielknopf. Nach einem Treffer ist es weg.';
 function hudHTML(){return S.pl.map((p,i)=>`<div class="hc" style="border-color:${SLOTC[i]}">${avHTML(p.a,p.o,SLOTC[i],52,p.h,p.b)}<span>${esc(p.n)}</span>${gunOf(i)?'<b class="gn" title="Luftgewehr">Gewehr</b>':''}<i>${S.solo?'':(S.sc[i]|0)}</i></div>`).join('')}
 let lastSJ='';
 function refreshUI(){
@@ -1171,22 +1179,19 @@ function refreshUI(){
     $('lcode').textContent=gameCode;
     let h=S.pl.map((p,i)=>`<div class="pl" style="border-color:${SLOTC[i]}">${avHTML(p.a,p.o,'',112,p.h,p.b)}${esc(p.n)}${p.p===myPeer?' (du)':''}</div>`).join('');
     for(let i=S.pl.length;i<4;i++)h+=`<div class="pl empty">frei</div>`;$('lplayers').innerHTML=h;hydrate($('lplayers'));
-    const wk=Object.keys(WORLDS);
-    const o=O();const rules=`Im Ziel +${o.pf}, Erster zusätzlich +${o.pb}, Fallen-Treffer +${o.pk}, Sieg bei ${o.tgt} Punkten. Kommen alle an, gibt es keine Punkte fürs Ankommen. Wer im Rasenmäher-Traktor ankommt, bekommt +${o.pt}.`;
-    const step=(k,l)=>`<div class="stp"><span>${l}</span><button data-o="${k}" data-d="-1" aria-label="${l} weniger">−</button><b>${o[k]}</b><button data-o="${k}" data-d="1" aria-label="${l} mehr">+</button></div>`;
-    $('lhost').innerHTML=amHost?`<div class="lbl" style="margin-top:0">Spielwelt</div><div class="row">${wk.map(k=>`<button data-w="${k}" class="${k===S.w?'yel':''}">${esc(WORLDS[k].n)}</button>`).join('')}</div>
-      <div class="lbl">Regeln</div><div class="row"><button data-t="col" class="${o.col?'yel':''}">Zusammenstoßen: ${o.col?'an':'aus'}</button><button data-t="gun" class="${o.gun?'yel':''}">Luftgewehr: ${o.gun?'an':'aus'}</button><button data-t="fire" class="${o.fire?'yel':''}">Feuer: ${o.fire?'an':'aus'}</button></div>${o.fire?'<div class="note">'+FIRETXT+'</div>':''}
-      <div class="lbl">Gegenstände <span class="note">(${ITEM_IDS.length-o.dis.length} von ${ITEM_IDS.length} dabei)</span></div><div class="itg">${ITEM_IDS.map(k=>`<button class="itc${o.dis.includes(k)?' off':''}" data-ito="${k}" aria-pressed="${!o.dis.includes(k)}"><canvas width="80" height="80" data-it="${k}"></canvas>${esc(ITEMS[k].n)}</button>`).join('')}</div><div class="row" style="margin-top:6px"><button id="allit" ${o.dis.length?'':'disabled'}>Alle auswählen</button></div>
-      <div class="lbl">Punkte</div><div class="stps">${step('pf','Im Ziel')}${step('pb','Bonus Erster')}${step('pk','Pro Fallen-Treffer')}${step('pt','Traktor-Bonus')}${step('tgt','Punkte zum Sieg')}</div>
-      <div class="row" style="margin-top:12px"><button class="go" id="startb" style="flex:1" ${S.pl.length<1?'disabled':''}>Los geht's${S.pl.length<2?' (alleine)':''}</button></div><div class="note">${rules}${o.gun?' '+GUNTXT:''}</div>`
-      :`<div class="note" style="font-size:15px">Welt: <b>${esc(worldOf(S.w).n)}</b> · Zusammenstoßen ${o.col?'an':'aus'} · Luftgewehr ${o.gun?'an':'aus'} · Feuer ${o.fire?'an':'aus'}</div><div class="note">${rules}${o.gun?' '+GUNTXT:''}${o.fire?' '+FIRETXT:''}</div><div class="note">${o.dis.length?'Nicht dabei: '+o.dis.map(k=>esc(ITEMS[k].n)).join(', '):'Alle Gegenstände sind dabei.'}</div><div class="note" style="font-size:15px">Warte, bis der Gastgeber startet …</div>`;
+    const wk=Object.keys(WORLDS);const o=O();
+    $('lhost').innerHTML=(amHost?`<div class="lbl" style="margin-top:0">Spielwelt</div><div class="row">${wk.map(k=>`<button data-w="${k}" class="${k===S.w?'yel':''}">${esc(WORLDS[k].n)}</button>`).join('')}</div>
+      <div class="lbl">Regeln</div><div class="row"><button data-t="col" class="${o.col?'yel':''}">Zusammenstoßen: ${o.col?'an':'aus'}</button><button data-t="gun" class="${o.gun?'yel':''}">Luftgewehr: ${o.gun?'an':'aus'}</button><button data-t="fire" class="${o.fire?'yel':''}">Feuer: ${o.fire?'an':'aus'}</button></div>
+      <div class="row" style="margin-top:12px"><button id="setb">Einstellungen</button><button class="go" id="startb" style="flex:1" ${S.pl.length<1?'disabled':''}>Los geht's${S.pl.length<2?' (alleine)':''}</button></div>`
+      :`<div class="note" style="font-size:15px">Welt: <b>${esc(worldOf(S.w).n)}</b> · Zusammenstoßen ${o.col?'an':'aus'} · Luftgewehr ${o.gun?'an':'aus'} · Feuer ${o.fire?'an':'aus'}</div><div class="row" style="margin-top:10px"><button id="setb">Einstellungen</button></div><div class="note" style="font-size:15px">Warte, bis der Gastgeber startet …</div>`);
+    if(settOpen)renderSett();
     hydrate($('lhost'));
   }
   if(curPh==='pick'){const k=mySlot();
     if(k>=0&&pickSel!=null&&S.tk.some((v,i)=>v===pickSel&&i!==k))pickSel=null;
     $('pickt').textContent=S.tr;$('pickh').textContent=pickSel!=null&&S.tk[k]==null?'Gewählt, warte …':'Such dir etwas aus';
     $('picks').innerHTML=S.of.map((id,j)=>{const d=ITEMS[id];if(!d)return'';const by=S.tk.indexOf(j);const mine=pickSel===j||by===k;
-      return `<button class="pc${mine?' mine':''}" data-p="${j}" ${by>=0&&by!==k?'disabled':''}><canvas width="152" height="152" data-it="${id}"></canvas><span class="tag ${d.k}">${d.k==='t'?'Falle':d.k==='x'?'Bombe':'Block'}</span><b>${esc(d.n)}</b><small>${esc(d.d)}</small>${by>=0&&by!==k?`<span class="taken" style="background:${SLOTC[by]}cc">${esc(S.pl[by].n)}</span>`:''}</button>`}).join('');
+      return `<button class="pc${mine?' mine':''}" data-p="${j}" ${by>=0&&by!==k?'disabled':''}><canvas width="152" height="152" data-it="${id}"></canvas><span class="tag ${d.k}">${d.k==='t'?'Falle':d.k==='x'?'Bombe':'Block'}</span><b>${esc(d.n)}</b>${by>=0&&by!==k?`<span class="taken" style="background:${SLOTC[by]}cc">${esc(S.pl[by].n)}</span>`:''}</button>`}).join('');
     hydrate($('picks'));show('pick',k>=0&&!pickDone());
     if(k>=0&&pickDone()){const id=S.of[S.tk[k]];showMsg(id?ITEMS[id].n:'Nichts mehr übrig','warte auf die anderen …',0)}else if(k<0)showMsg('Zuschauen','',0)}
   if(curPh==='place'){$('placet').textContent=S.tr;const ok=myItem&&ghost&&canPlace(myItem,ghost.x,ghost.y,S.it,S.w,gRot);
@@ -1202,14 +1207,33 @@ function renderScore(){const r=S.res;if(!r)return;const k=mySlot();
   $('scorec').innerHTML=`<div class="hdr"><h2 style="font-size:30px">Runde ${S.rd}</h2><div class="timer">${S.tr}</div></div><div class="sub">${sub}</div>${amHost&&S.ph==='score'?`<div class="note" style="opacity:.75">${touchUI?'Bildschirm berühren':'Beliebige Taste'} = weiter</div>`:''}`+
    S.pl.map((p,i)=>{const pt=r.pts[i]||[0,0,0,0],b=r.before[i]|0,tot=S.sc[i]|0;const tg=O().tgt;const pc=v=>Math.min(100,v/tg*100);const why=[pt[1]?`Erster +${pt[1]}`:'',pt[0]?`Ziel +${pt[0]}`:'',pt[2]?`Fallen +${pt[2]}`:'',pt[3]?`Traktor +${pt[3]}`:'',r.st[i]===2?'erwischt':'',r.st[i]===0?'nicht angekommen':'',r.got&&r.got[i]?'bekommt das Luftgewehr!':''].filter(Boolean).join(' · ');
     return `<div class="srow">${avHTML(p.a,p.o,SLOTC[i],88,p.h,p.b)}<div><div class="sname">${esc(p.n)}${i===k?' (du)':''}</div><div class="bar"><span style="width:${pc(b)}%;background:${SLOTC[i]};opacity:.5"></span><span style="width:${pc(pt[0])}%;background:${SLOTC[i]}"></span><span style="width:${pc(pt[1])}%;background:#ffc21a"></span><span style="width:${pc(pt[2])}%;background:#22303a"></span><span style="width:${pc(pt[3]||0)}%;background:#3aa335"></span><i class="goal"></i></div><div class="why">${esc(why)}</div></div><div class="stot">${tot}</div></div>`}).join('')+
-   (S.solo?'':`<div class="note">Sieg bei ${O().tgt} Punkten. Gelb = Erster, dunkel = Fallen-Treffer, grün = Traktor-Bonus.</div>`);
+   '';
   hydrate($('scorec'))}
 function renderWin(){const i=S.win,p=S.pl[i];if(!p)return;
   $('winc').innerHTML=`<canvas class="champ" width="280" height="280" data-av="${esc(p.a)}|krone|${SLOTC[i]}|${esc(p.h||'keine')}|${esc(p.b||'keine')}"></canvas><h2>${esc(p.n)} gewinnt!</h2><div class="sub">${S.pl.map((q,j)=>`${esc(q.n)}: ${S.sc[j]|0}`).join(' · ')}</div>`+
    (amHost?`<div class="row" style="justify-content:center;margin-top:14px"><button class="go" id="againb">Nochmal spielen</button></div>`:`<div class="note">Der Gastgeber kann eine neue Partie starten.</div>`);
   hydrate($('winc'))}
 
+/* ---------- Einstellungsmenü (Warteraum): alle Beschreibungen, Ton, Gegenstände, Punkte ---------- */
+let settOpen=false,stab='ton';
+function renderSett(){if(!S)return;const o=O(),host=amHost&&HS&&HS.ph==='lobby';document.querySelectorAll('#stabs [data-st]').forEach(b=>b.classList.toggle('sel',b.dataset.st===stab));let h='';
+  if(stab==='ton')h=`<div class="row"><button data-snd="mute" class="${muted?'yel':''}">Stumm: ${muted?'an':'aus'}</button><button data-snd="meme" class="${meme?'yel':''}">Meme-Modus: ${meme?'an':'aus'}</button></div><div class="note">Der Meme-Modus spielt lustige Geräusche statt der normalen.</div>`;
+  else if(stab==='it')h=`<div class="note">${host?'Antippen = dabei oder nicht dabei.':'Nur der Gastgeber kann Gegenstände abwählen.'} ${ITEM_IDS.length-o.dis.length} von ${ITEM_IDS.length} dabei.</div><div class="sitems">${ITEM_IDS.map(k=>{const d=ITEMS[k];const off=o.dis.includes(k);return`<div class="sit${off?' off':''}"><button class="itc${off?' off':''}" ${host?`data-ito="${k}"`:'disabled'} aria-pressed="${!off}"><canvas width="80" height="80" data-it="${k}"></canvas></button><div><b>${esc(d.n)}</b> <span class="tag ${d.k}">${d.k==='t'?'Falle':d.k==='x'?'Bombe':'Block'}</span>${off?' <span class="note">(nicht dabei)</span>':''}<div class="note">${esc(d.d)}${d.wood?' Aus Holz.':''}</div></div></div>`}).join('')}</div>${host?`<div class="row" style="margin-top:6px"><button id="allit" ${o.dis.length?'':'disabled'}>Alle auswählen</button></div>`:''}`;
+  else if(stab==='w')h=Object.keys(WORLDS).map(k=>`<div class="sit"><div><b>${esc(WORLDS[k].n)}</b>${k===S.w?' <span class="note">(gewählt)</span>':''}<div class="note">${esc(WORLDS[k].d||'')}</div></div></div>`).join('');
+  else if(stab==='r')h=`<div class="lbl">So geht's</div><div class="note">Jeder sucht sich einen Block, eine Falle oder eine Bombe aus und baut sie ins Level. Dann rennen alle los. Wer ankommt, punktet, und wer andere mit seiner Falle erwischt, auch. Bomben sprengen Gegenstände weg und gibt es erst, wenn viel im Level steht. Ohne Gegenstände ist das Ziel in manchen Welten nicht erreichbar.</div>
+    <div class="lbl">Punkte</div><div class="note">Im Ziel +${o.pf}, Erster zusätzlich +${o.pb}, pro Fallen-Treffer +${o.pk}, im Rasenmäher-Traktor angekommen +${o.pt}. Kommen alle an, gibt es keine Punkte fürs Ankommen. Sieg bei ${o.tgt} Punkten. In der Punkteliste: gelb = Erster, dunkel = Fallen-Treffer, grün = Traktor-Bonus. Der Gastgeber kann das Rundenfenster mit Tippen oder einer Taste wegdrücken.</div>
+    <div class="lbl">Zusammenstoßen</div><div class="note">Ist es an, laufen Spieler nicht durcheinander hindurch und können aufeinander stehen.</div>
+    <div class="lbl">Luftgewehr</div><div class="note">${esc(GUNTXT)}</div>
+    <div class="lbl">Feuer</div><div class="note">${esc(FIRETXT)}</div>
+    <div class="lbl">Steuerung</div><div class="note">Tastatur: ← → oder A D laufen, Shift sprinten, Leertaste/↑/W springen, Strg/↓/S ducken, F schießen. Handy: Regler zur Seite ziehen = laufen, ganz hinaus = sprinten, nach unten = ducken; runder Knopf = springen. An Wänden kann man hochklettern (nicht im Traktor). Im Warteraum neben die Tafel tippen, um die Spielwelt anzuschauen.</div>`;
+  else if(stab==='p'){const step=(k,l)=>`<div class="stp"><span>${l}</span>${host?`<button data-o="${k}" data-d="-1" aria-label="${l} weniger">−</button>`:''}<b>${o[k]}</b>${host?`<button data-o="${k}" data-d="1" aria-label="${l} mehr">+</button>`:''}</div>`;
+    h=`${host?'':'<div class="note">Nur der Gastgeber kann die Punkte ändern.</div>'}<div class="stps">${step('pf','Im Ziel')}${step('pb','Bonus Erster')}${step('pk','Pro Fallen-Treffer')}${step('pt','Traktor-Bonus')}${step('tgt','Punkte zum Sieg')}</div>`}
+  $('setc').innerHTML=h;hydrate($('setc'))}
 document.addEventListener('click',e=>{
+  if(e.target.closest('#setb')){settOpen=true;renderSett();showScreens();sfx('pick');return}
+  if(e.target.closest('#setx')){settOpen=false;showScreens();return}
+  const sb=e.target.closest('[data-st]');if(sb){stab=sb.dataset.st;renderSett();return}
+  const sn=e.target.closest('[data-snd]');if(sn){if(sn.dataset.snd==='mute')setMute(!muted);else setMeme(!meme);sfx('pick');renderSett();return}
   const itb=e.target.closest('[data-ito]');if(itb&&amHost&&HS&&HS.ph==='lobby'){const id=itb.dataset.ito;if(!ITEMS[id])return;const o=O(HS);let dis=o.dis.slice();
     if(dis.includes(id))dis=dis.filter(k=>k!==id);else if(ITEM_IDS.length-dis.length>1)dis.push(id);else{showMsg('Mindestens ein Gegenstand','muss dabei sein',1400);return}HS.opt={...o,dis};saveDis(dis);sfx('rot');return}
   if(e.target.closest('#allit')&&amHost&&HS&&HS.ph==='lobby'){HS.opt={...O(HS),dis:[]};saveDis([]);sfx('pick');return}
@@ -1286,7 +1310,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
     if(G&&S){const j=JSON.stringify([S.tr,S.tk,S.pl,S.w,S.sc,S.ph,amHost,S.opt,touchUI,S.gn]);if(j!==lastSJ){lastSJ=j;refreshUI()}}
     if(!G)LV=null;else if(S&&LV&&LV.w!==worldOf(S.w)){buildLevel();bgKey=''}
     if(LV)layoutAt(moverT());
-    if(curPh==='run'&&G){const c=Math.ceil(-nowT());if(c!==lastCount&&c>=0){lastCount=c;if(c>0){showMsg(String(c),gunOf(mySlot())?'Du hast das Luftgewehr! Ab 5 s: '+(touchUI?'Zielknopf':'Taste F')+' = schießen':touchUI?'Regler ziehen = laufen · ganz raus = sprinten · nach unten = ducken':'← → laufen · Shift sprinten · Leertaste springen · Strg/↓ ducken',900);sfx('beep')}else{showMsg('Los!','',700);sfx('go')}}runUpdate(dt);show('ctl',P&&P.st===0&&touchUI);const gb=$('bf');const hg=gunOf(mySlot());gb.style.display=hg?'':'none';gb.classList.toggle('wait',nowT()<GUN_WAIT)}
+    if(curPh==='run'&&G){const c=Math.ceil(-nowT());if(c!==lastCount&&c>=0){lastCount=c;if(c>0){showMsg(String(c),gunOf(mySlot())?'Du hast das Luftgewehr!':'',900);sfx('beep')}else{showMsg('Los!','',700);sfx('go')}}runUpdate(dt);show('ctl',P&&P.st===0&&touchUI);const gb=$('bf');const hg=gunOf(mySlot());gb.style.display=hg?'':'none';gb.classList.toggle('wait',nowT()<GUN_WAIT)}
     if(G&&S&&curPh){const hg=gunOf(mySlot());if(hadGun&&!hg&&curPh==='run')showMsg('Treffer!','Das Luftgewehr ist weg.',1600);hadGun=hg}
     draw(t);
   }catch(e){console.error(e)}}
