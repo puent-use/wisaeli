@@ -1,6 +1,6 @@
 # Wisäli
 
-Party-Jump'n'Run für 2 bis 4 Spieler, jeder auf seinem eigenen Handy.
+Party-Jump'n'Run für 1 bis 4 Spieler, jeder auf seinem eigenen Handy. Auch alleine spielbar.
 Jeder baut einen Block oder eine Falle ins Level, dann rennen alle als kleine Tiere ins Ziel.
 
 - Spielen: die Seite im Browser öffnen, fertig. Keine Anmeldung nötig.

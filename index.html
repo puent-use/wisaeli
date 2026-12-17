@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Wisäli</title>
-<meta name="claude:search" content="Wisäli ist ein Party-Jump'n'Run für 2 bis 4 Spieler, jeder auf dem eigenen Handy. In jeder Runde wählt jeder einen Block oder eine Falle, platziert sie im Level, und dann rennen alle als kleine Tiere um die Wette ins Ziel. Punkte gibt es fürs Ankommen, für den ersten Platz und für Fallen, die andere erwischen. Fallen reichen vom Flammenwerfer bis zum stinkenden Misthaufen. Bunte 2D-Welten wie Sommerwiese, Wüstencanyon und Schneegipfel, mit Soundeffekten. Mit Sprint, Wandklettern, Outfits, schweren Welten und Traktor-Handicap.">
+<meta name="claude:search" content="Wisäli ist ein Party-Jump'n'Run für 1 bis 4 Spieler, jeder auf dem eigenen Handy. In jeder Runde wählt jeder einen Block oder eine Falle, platziert sie im Level, und dann rennen alle als kleine Tiere um die Wette ins Ziel. Punkte gibt es fürs Ankommen, für den ersten Platz und für Fallen, die andere erwischen. Fallen reichen vom Flammenwerfer bis zum stinkenden Misthaufen. Bunte 2D-Welten wie Sommerwiese, Wüstencanyon und Schneegipfel, mit Soundeffekten. Mit Sprint, Wandklettern, Outfits, schweren Welten und Traktor-Handicap.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -31,6 +31,7 @@ button.yel{background:var(--sun)}
 input{font:800 16px Nunito,system-ui,sans-serif;color:var(--ink);border:3px solid var(--line);border-radius:12px;padding:8px 12px;min-height:44px;background:#fff;width:100%;-webkit-user-select:text;user-select:text}
 .ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto;z-index:5}
 .ov.on{display:flex}
+#lobby.peek .card{display:none}.peekhint{display:none}#lobby.peek .peekhint{display:block;position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--paper);border:3px solid var(--line);border-radius:14px;padding:6px 14px;font-weight:900;font-size:14px;box-shadow:0 4px 0 var(--line);white-space:nowrap}
 .card{background:var(--paper);border:4px solid var(--line);border-radius:22px;box-shadow:0 8px 0 var(--line);padding:18px;max-width:100%;margin:auto}
 .lbl{font-size:13px;font-weight:900;margin:10px 0 6px;color:#4d5b66}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -168,7 +169,6 @@ input{font:800 16px Nunito,system-ui,sans-serif;color:var(--ink);border:3px soli
       <div class="chips" id="outfits"></div>
       <div class="row" style="margin-top:12px">
         <button class="go" id="create" style="flex:1">Spiel erstellen</button>
-        <button class="yel" id="solo">Alleine üben</button>
       </div>
       <div id="join">
         <input id="code" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters">
@@ -176,15 +176,15 @@ input{font:800 16px Nunito,system-ui,sans-serif;color:var(--ink);border:3px soli
       </div>
       <div id="roomst">Verbinde mit dem Mehrspieler-Kanal …</div>
       <div id="inst" class="note" style="display:none"></div>
-      <div class="note" style="margin-top:4px;font-size:12px;opacity:.7">Version 8</div>
+      <div class="note" style="margin-top:4px;font-size:12px;opacity:.7">Version 9</div>
     </div>
   </div>
 </section>
 
-<section id="lobby" class="ov">
+<section id="lobby" class="ov"><div class="peekhint">Tippe irgendwo, um den Warteraum wieder zu öffnen</div>
   <div class="card">
     <div class="hdr"><h2 style="font-size:30px">Warteraum</h2><div><span class="note" style="margin:0 6px 0 0">Code</span><span class="bigcode" id="lcode">----</span></div></div>
-    <div class="note">Die anderen öffnen diese Seite auf ihrem Handy und geben den Code ein. 2 bis 4 Spieler.</div>
+    <div class="note">Die anderen öffnen diese Seite auf ihrem Handy und geben den Code ein. 1 bis 4 Spieler. Tippe neben die Tafel, um die Spielwelt anzuschauen.</div>
     <div class="plist" id="lplayers"></div>
     <div id="lhost" style="margin-top:14px"></div>
   </div>
@@ -221,11 +221,11 @@ input{font:800 16px Nunito,system-ui,sans-serif;color:var(--ink);border:3px soli
    Koordinaten: 1 Einheit = 1 Kachel, y zeigt nach unten.
    ================================================================ */
 const W=32,H=18,GRAV=38,JUMP=15,RUN=5.6,SPRINT=RUN*1.4,FALLG=.8,MAXFALL=20.8,HW=.35,PH=.8;
-const OPT0={col:1,hc:0,gun:1,pf:2,pb:1,pk:1,tgt:15,dis:[]};
+const OPT0={col:1,gun:1,pf:2,pb:1,pk:1,pt:2,tgt:15,dis:[]};
 const LIFT_D=1.5*4; /* Lift fährt 1,5 Holzstamm-Längen */
 function loadDis(){try{const a=JSON.parse(localStorage.getItem('pp-dis')||'[]');return Array.isArray(a)?a.filter(k=>typeof k==='string'):[]}catch{return[]}}
 function saveDis(a){try{localStorage.setItem('pp-dis',JSON.stringify(a))}catch{}}
-const OPTR={pf:[0,10],pb:[0,10],pk:[0,10],tgt:[3,60]};
+const OPTR={pf:[0,10],pb:[0,10],pk:[0,10],pt:[0,10],tgt:[3,60]};
 const SLOTC=['#ff5a4e','#3d8bff','#ffc21a','#b45cff'];
 const DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
 const $=i=>document.getElementById(i);
@@ -338,7 +338,8 @@ function drawChar(c,id,of,x,y,f,t,m,alpha,big,hz,gl){
   c.restore()}
 
 function drawTractor(c,x,y,f,t,m){c.save();c.translate(x,y);c.scale(f<0?-1:1,1);const b=m==='run'?Math.abs(Math.sin(t*18))*.03:0;c.translate(0,-b);
-  c.fillStyle='#d8342a';rr(c,-.5,-.62,1.02,.36,.08);c.fillStyle='#a8241c';rr(c,.18,-.6,.34,.3,.06);
+  c.fillStyle='#8f99a2';rr(c,-.36,-.14,.8,.12,.04);c.fillStyle='#5bbd3c';for(let i=0;i<5;i++){const u=(t*2.2+i/5)%1;if(m==='run')circ(c,-.4-u*.35,-.08-Math.sin(u*3)*.18,.03)}
+  c.fillStyle='#3aa335';rr(c,-.5,-.62,1.02,.36,.08);c.fillStyle='#2a7d27';rr(c,.18,-.6,.34,.3,.06);c.fillStyle='#ffc21a';c.fillRect(-.46,-.5,.6,.05);
   c.fillStyle='#22262b';c.fillRect(.34,-.86,.06,.26);c.fillStyle='rgba(120,120,120,.5)';circ(c,.4+Math.sin(t*3)*.04,-.95-(t*1.5%1)*.25,.07+(t*1.5%1)*.06);
   const wa=m==='run'?t*12:0;for(const[wx,wy,wr]of[[-.26,-.26,.27],[.32,-.15,.16]]){c.fillStyle='#22262b';circ(c,wx,wy,wr);c.fillStyle='#ffc21a';circ(c,wx,wy,wr*.45);c.strokeStyle='#22262b';c.lineWidth=.04;c.beginPath();c.moveTo(wx+Math.cos(wa)*wr*.4,wy+Math.sin(wa)*wr*.4);c.lineTo(wx-Math.cos(wa)*wr*.4,wy-Math.sin(wa)*wr*.4);c.stroke()}
   c.restore()}
@@ -437,6 +438,7 @@ const ITEMS={
    c.fillStyle='#22303a';ell(c,x+1,y+.5,.34,.3);c.fillStyle='#fff';
    if(it.r===1){tri(c,x+.72,y+.5,x+.94,y+.33,x+.94,y+.67);tri(c,x+1.28,y+.5,x+1.06,y+.33,x+1.06,y+.67)}else{tri(c,x+1,y+.24,x+.83,y+.46,x+1.17,y+.46);tri(c,x+1,y+.76,x+.83,y+.54,x+1.17,y+.54)}
    honeySide(c,it,'l');honeySide(c,it,'r')}},
+ traktor:{n:'Rasenmäher-Traktor',k:'b',w:1,h:1,ride:1,d:'Lauf hinein und steig ein: kein Wandklettern mehr, aber Extrapunkte, wenn du damit ins Ziel kommst.',body(c,it,T,L){if(L&&L.taken)return;drawTractor(c,it.x+.5,it.y+1,1,T||0,'idle');c.fillStyle='#22262b';rr(c,it.x+.32,it.y+.22,.22,.08,.03)}},
  /* Bomben (k:'x'): bleiben nicht im Level, sie sprengen beim Rundenstart alles in ihrem Umkreis weg.
     min = so viele Gegenstände müssen schon im Level stehen, bevor die Bombe angeboten wird. */
  bombe:{n:'Kleine Bombe',k:'x',w:1,h:1,R:1.6,min:8,d:'Sprengt Gegenstände in der Nähe weg. Gibt es erst, wenn viel im Level steht.',body(c,it,T){drawBomb(c,it.x+.5,it.y+.55,.38,T)}},
@@ -472,7 +474,7 @@ const SFX={
  stink(){tone(95,55,.6,'sawtooth',.11);tone(70,45,.5,'square',.06,.08);noise(.5,.18,300,0,'lowpass')},
  splash(){noise(.45,.3,700,0,'lowpass')},phase(){tone(520,780,.12,'triangle',.1);tone(780,1040,.12,'triangle',.1,.1)},
  win(){[523,659,784,659,784,1046].forEach((f,i)=>tone(f,f,.2,'square',.08,i*.13))},join(){tone(440,880,.15,'triangle',.1)}};
-SFX.bonk=()=>tone(500,300,.06,'square',.05);SFX.boom=()=>{noise(1,.6,500,0,'lowpass');tone(110,28,.8,'sine',.5)};SFX.pew=()=>{noise(.06,.3,2500,0,'highpass');tone(1400,500,.08,'square',.05)};SFX.wall=()=>tone(420,820,.1,'triangle',.07);
+SFX.bonk=()=>tone(500,300,.06,'square',.05);SFX.motor=()=>{tone(70,110,.5,'sawtooth',.12);tone(140,90,.4,'square',.05,.1)};SFX.boom=()=>{noise(1,.6,500,0,'lowpass');tone(110,28,.8,'sine',.5)};SFX.pew=()=>{noise(.06,.3,2500,0,'highpass');tone(1400,500,.08,'square',.05)};SFX.wall=()=>tone(420,820,.1,'triangle',.07);
 /* Eigene Sounds im Meme-Stil (alles synthetisch) */
 const MEME={
  die(){tone(72,28,1,'sine',.55);noise(.7,.35,180,0,'lowpass');[[392,370],[370,349],[349,330],[330,262]].forEach(([a,b],i)=>tone(a,b,i===3?1:.32,'sawtooth',.06,.55+i*.36))},
@@ -557,7 +559,7 @@ $('create').disabled=$('joinb').disabled=true;
   else{try{for(let i=0;i<20&&!window.claude?.use;i++)await new Promise(z=>setTimeout(z,100));r=await window.claude?.use?.('room')}catch{}}
   LOBBY=r||null;
   $('roomst').textContent=LOBBY&&LOBBY.kind==='peer'?'Mehrspieler bereit. Alle Handys brauchen Internet, WLAN reicht.':LOBBY?'Mehrspieler bereit. Alle Mitspieler brauchen Zugriff auf diese Seite.':'Mehrspieler ist in dieser Ansicht nicht verfügbar. Öffne die Seite auf claude.ai und teile sie mit deinen Mitspielern.';
-  $('create').disabled=$('joinb').disabled=!LOBBY})();
+  $('joinb').disabled=!LOBBY;$('create').disabled=false})();
 
 function soloRoom(){let pres={};return{name:'solo',presence(p){pres={...pres,...p};for(const k in p)if(p[k]===null)delete pres[k];return Promise.resolve()},peers(){return[{peer:'solo',by:null,isMe:true,sameTab:true,kind:'viewer',guest:false,presence:pres,updatedAt:0}]},leave(){return Promise.resolve()},connected(){return true}}}
 function needName(){me.n=cleanName($('name').value);if(!me.n){me.n=CHARS[me.a].n;$('name').value=me.n}saveMe()}
@@ -567,22 +569,23 @@ async function enterRoom(code,host){
   $('roomst').textContent=host?'Erstelle Spiel …':'Verbinde …';
   try{G=await LOBBY.join('pp-'+code.toLowerCase(),host)}catch(e){
     if(host&&e&&e.type==='unavailable-id')return enterRoom(genCode(),true);
+    if(host&&e&&(e.type==='network'||e.type==='server-error'||e.type==='socket-error')){$('roomst').textContent='';return startOffline()}
     $('roomst').textContent=e&&e.type==='peer-unavailable'?'Kein Spiel mit dem Code '+code+' gefunden.':e&&(e.type==='network'||e.type==='server-error'||e.type==='socket-error')?'Keine Verbindung. Bist du online?':'Beitreten hat nicht geklappt. Versuch es gleich nochmal.';return}
   $('roomst').textContent='';
   G.onLost=()=>{G=null;S=null;HS=null;amHost=false;curRid=-1;curPh=null;P=null;LV=null;showScreens();$('roomst').textContent='Verbindung zum Gastgeber verloren.'};
   gameCode=code;joinedAt=Date.now();amHost=!!host;HS=host?newHS():null;cachedHS=null;S=null;curRid=-1;curPh=null;myPeer=null;sfx('join');
   if(!host)showMsg('Suche Spiel …','',4000);
 }
-$('create').onclick=()=>{if(LOBBY)enterRoom(genCode(),true)};
+$('create').onclick=()=>{if(LOBBY)enterRoom(genCode(),true);else startOffline()};
 $('joinb').onclick=()=>{const c=$('code').value.trim();if(c.length!==4){$('code').focus();return}if(LOBBY)enterRoom(c,false)};
 $('code').onkeydown=e=>{if(e.key==='Enter')$('joinb').click()};
-$('solo').onclick=()=>{needName();ac();try{document.activeElement&&document.activeElement.blur()}catch{}G=soloRoom();myPeer='solo';gameCode='';amHost=true;HS=newHS();HS.solo=1;curRid=-1;curPh=null;S=null;
-  HS.pl=[{p:'solo',n:me.n,a:me.a,o:me.o,h:me.h,b:me.b}];HS.sc=[0];setPhase('pick',20000)};
+/* ohne Internet: Spiel nur auf diesem Gerät (alleine) */
+function startOffline(){needName();ac();try{document.activeElement&&document.activeElement.blur()}catch{}G=soloRoom();myPeer='solo';gameCode='SOLO';joinedAt=Date.now();amHost=true;HS=newHS();cachedHS=null;curRid=-1;curPh=null;S=null;sfx('join');showMsg('Offline','Du spielst alleine auf diesem Gerät',1800)}
+$('lobby').addEventListener('click',e=>{const l=$('lobby');if(l.classList.contains('peek')){l.classList.remove('peek');return}if(!e.target.closest('.card'))l.classList.add('peek')});
 $('leave').onclick=()=>{try{G&&G.leave()}catch{}G=null;S=null;HS=null;amHost=false;curRid=-1;curPh=null;P=null;LV=null;showScreens()};
 
 function newHS(){return{v:1,ep:1,ph:'lobby',rid:1,w:'wiese',opt:{...OPT0,dis:loadDis().filter(k=>ITEMS[k])},pl:[],it:[],sc:[],gn:[],sk:[],of:[],tk:[],res:null,tr:0,rd:0,win:-1}}
-function O(st){const o=(st||S||{}).opt||{};const n=(k)=>{const v=o[k];return fin(v)?clamp(Math.round(v),OPTR[k][0],OPTR[k][1]):OPT0[k]};let dis=Array.isArray(o.dis)?o.dis.filter(k=>ITEMS[k]):[];if(dis.length>=ITEM_IDS.length)dis=[];return{col:o.col==null?!!OPT0.col:!!o.col,hc:!!o.hc,gun:o.gun==null?!!OPT0.gun:!!o.gun,pf:n('pf'),pb:n('pb'),pk:n('pk'),tgt:n('tgt'),dis}}
-function leaders(){if(!S||S.solo||!O().hc)return[];const m=Math.max(0,...S.sc.map(v=>v|0));if(m<=0)return[];return S.sc.map((v,i)=>(v|0)===m?i:-1).filter(i=>i>=0)}
+function O(st){const o=(st||S||{}).opt||{};const n=(k)=>{const v=o[k];return fin(v)?clamp(Math.round(v),OPTR[k][0],OPTR[k][1]):OPT0[k]};let dis=Array.isArray(o.dis)?o.dis.filter(k=>ITEMS[k]):[];if(dis.length>=ITEM_IDS.length)dis=[];return{col:o.col==null?!!OPT0.col:!!o.col,gun:o.gun==null?!!OPT0.gun:!!o.gun,pf:n('pf'),pb:n('pb'),pk:n('pk'),pt:n('pt'),tgt:n('tgt'),dis}}
 function peersNow(){if(!G)return[];try{return G.peers().filter(p=>p.kind!=='agent')}catch{return[]}}
 function presOf(peer){const p=peersNow().find(x=>x.peer===peer);return p?p.presence||{}:null}
 function validHS(h){return h&&typeof h==='object'&&typeof h.ph==='string'&&Array.isArray(h.pl)&&Array.isArray(h.it)&&fin(h.rid)}
@@ -626,19 +629,19 @@ function hostTick(){
       HS.pl.forEach((p,i)=>{const q=pr[i];if(!q||HS.tk[i]<0||q.pr!==HS.rid||!Array.isArray(q.pl))return;const t=HS.of[HS.tk[i]];if(ITEMS[t]&&ITEMS[t].k==='x')return;const[x,y,r]=q.pl;if(!ITEMS[t]||!fin(x)||!fin(y)||!fin(r))return;const rr_=(ITEMS[t].rot||[0]).includes(r)?r:(ITEMS[t].rot||[0])[0];const spot=[[0,0],[1,0],[-1,0],[0,-1],[2,0],[-2,0],[1,-1],[-1,-1],[0,1],[3,0],[-3,0],[0,-2]].map(([a,b])=>[(x|0)+a,(y|0)+b]).find(([a,b])=>canPlace(t,a,b,items,HS.w,rr_));if(spot)items.push([t,spot[0],spot[1],rr_,i])});
       HS.it=items.slice(-60);setPhase('run',43000)}
   }else if(HS.ph==='run'){
-    const st=HS.pl.map((p,i)=>{const q=pr[i];if(!q)return{st:2,by:-1,ft:0};if(q.pr!==HS.rid)return{st:0,by:-1,ft:0};return{st:q.st|0,by:fin(q.by)?q.by:-1,ft:fin(q.ft)?q.ft:0,bw:q.bw?1:0}});
+    const st=HS.pl.map((p,i)=>{const q=pr[i];if(!q)return{st:2,by:-1,ft:0};if(q.pr!==HS.rid)return{st:0,by:-1,ft:0};return{st:q.st|0,by:fin(q.by)?q.by:-1,ft:fin(q.ft)?q.ft:0,bw:q.bw?1:0,tc:fin(q.tri)?1:0}});
     if(!Array.isArray(HS.gn))HS.gn=HS.pl.map(()=>0);if(!Array.isArray(HS.sk))HS.sk=HS.pl.map(()=>0);
     st.forEach((s,i)=>{if(s.st===2&&s.bw&&s.by>=0&&s.by<n&&s.by!==i)HS.gn[s.by]=0}); /* Treffer: Gewehr weg */
     const all=st.every(s=>s.st>0);if(all&&!allDoneAt)allDoneAt=now;
     if((all&&now-allDoneAt>1400)||now>hdl){
-      const fins=st.map((s,i)=>i).filter(i=>st[i].st===1).sort((a,b)=>st[a].ft-st[b].ft);const af=fins.length===n;const pts=HS.pl.map(()=>[0,0,0]);
-      const o=O(HS);if(!af&&fins.length){fins.forEach(i=>pts[i][0]=o.pf);pts[fins[0]][1]=o.pb}
+      const fins=st.map((s,i)=>i).filter(i=>st[i].st===1).sort((a,b)=>st[a].ft-st[b].ft);const af=n>1&&fins.length===n;const pts=HS.pl.map(()=>[0,0,0,0]);
+      const o=O(HS);if(!af&&fins.length){fins.forEach(i=>{pts[i][0]=o.pf;if(st[i].tc)pts[i][3]=o.pt});pts[fins[0]][1]=o.pb} /* Traktor-Bonus nur, wenn es fürs Ankommen Punkte gibt */
       st.forEach((s,i)=>{if(s.st===2&&s.by>=0&&s.by<n&&s.by!==i)pts[s.by][2]+=o.pk});
       if(HS.solo){pts.forEach(p=>{p[0]=p[1]=p[2]=0})}
-      const before=HS.sc.slice();HS.sc=HS.sc.map((v,i)=>v+pts[i][0]+pts[i][1]+pts[i][2]);
+      const before=HS.sc.slice();HS.sc=HS.sc.map((v,i)=>v+pts[i][0]+pts[i][1]+pts[i][2]+pts[i][3]);
       /* Luftgewehr: 3-mal nacheinander im Ziel, oder bei 4 Spielern als Einziger im Ziel */
       const got=HS.pl.map(()=>0);st.forEach((s,i)=>{HS.sk[i]=s.st===1?(HS.sk[i]|0)+1:0});
-      if(o.gun&&!HS.solo){HS.pl.forEach((p,i)=>{if(HS.gn[i])return;if(HS.sk[i]>=3||(n>=4&&fins.length===1&&fins[0]===i)){HS.gn[i]=1;HS.sk[i]=0;got[i]=1}})}
+      if(o.gun&&!HS.solo&&n>1){HS.pl.forEach((p,i)=>{if(HS.gn[i])return;if(HS.sk[i]>=3||(n>=4&&fins.length===1&&fins[0]===i)){HS.gn[i]=1;HS.sk[i]=0;got[i]=1}})}
       HS.res={pts,st:st.map(s=>s.st),af:af?1:0,nf:fins.length,first:fins.length?fins[0]:-1,before,got};setPhase('score',6500)}
   }else if(HS.ph==='score'){
     if(now>hdl){const best=Math.max(...HS.sc);if(!HS.solo&&best>=O(HS).tgt){HS.win=HS.sc.indexOf(best);setPhase('win',999999);}else setPhase('pick',20000)}
@@ -651,8 +654,8 @@ setInterval(()=>{try{hostTick()}catch(e){console.error(e)}try{sendPres()}catch(e
 let lastPJ='',lastPT=0;
 function sendPres(){
   if(!G)return;const now=Date.now();
-  const p={n:me.n,a:me.a,o:me.o,h:me.h,b:me.b,g:gameCode,jt:joinedAt,pr:curRid,x:null,y:null,f:null,m:null,st:null,ft:null,by:null,pk:null,gx:null,gy:null,gr:null,pl:null,sh:null,bw:null,hs:amHost?HS:null};
-  if(curPh==='run'&&P){p.x=Math.round(P.x*100)/100;p.y=Math.round(P.y*100)/100;p.f=P.f;p.m=P.m;p.st=P.st;p.ft=Math.round(P.ft*1000)/1000;p.by=P.by;p.bw=P.bw?1:null;if(shots.length)p.sh=shots.map(x=>x.slice(0,4))}
+  const p={n:me.n,a:me.a,o:me.o,h:me.h,b:me.b,g:gameCode,jt:joinedAt,pr:curRid,x:null,y:null,f:null,m:null,st:null,ft:null,by:null,pk:null,gx:null,gy:null,gr:null,pl:null,sh:null,bw:null,tri:null,hs:amHost?HS:null};
+  if(curPh==='run'&&P){p.x=Math.round(P.x*100)/100;p.y=Math.round(P.y*100)/100;p.f=P.f;p.m=P.m;p.st=P.st;p.ft=Math.round(P.ft*1000)/1000;p.by=P.by;p.bw=P.bw?1:null;p.tri=P.tractor&&fin(P.tri)?P.tri:null;if(shots.length)p.sh=shots.map(x=>x.slice(0,4))}
   if(curPh==='pick')p.pk=pickSel;
   if(curPh==='place'&&myItem){if(placed)p.pl=placed;else if(ghost){p.gx=ghost.x;p.gy=ghost.y;p.gr=gRot}}
   const j=JSON.stringify(p);if(j===lastPJ&&now-lastPT<2000)return;lastPJ=j;lastPT=now;G.presence(p).catch(()=>{})}
@@ -698,7 +701,7 @@ function layoutAt(T,force){const L=LV;if(!L||(!force&&(!L.movers.length||L.T===T
   for(const it of items){it.pwr=it.wr;it.pq=it.wq;it.wr=mapR(it,it.x,it.y,it.w,it.h);it.wq=it.tf?it.tf.q:0}
   const grid=new Uint8Array(W*H);const mark=(x,y,ww,hh)=>{for(let j=Math.max(0,Math.floor(y+1e-3));j<Math.min(H,Math.ceil(y+hh-1e-3));j++)for(let i=Math.max(0,Math.floor(x+1e-3));i<Math.min(W,Math.ceil(x+ww-1e-3));i++)grid[j*W+i]=1};
   /* Geschoss-Raster: Gelände UND alle Gegenstände – nichts fliegt hindurch */
-  for(const T of w.T)mark(...T);for(const it of items)mark(...it.wr);
+  for(const T of w.T)mark(...T);for(const it of items)if(!it.d.ride)mark(...it.wr);
   const solidAt=(x,y)=>{if(x<0||x>=W||y<-1)return true;if(y<0||y>=H)return false;return grid[Math.floor(y)*W+Math.floor(x)]===1};L.solidAt=solidAt;
   /* Strahl im eigenen (gedrehten/verschobenen) Rahmen des Gegenstands */
   const ray=(it,x,y,dx,dy,mx)=>{const[wx,wy]=mapP(it,x,y),[ex,ey]=mapD(it,dx,dy);for(let d=0;d<mx;d+=.05){if(solidAt(wx+ex*d,wy+ey*d))return d}return mx};
@@ -785,6 +788,8 @@ function carry(p){if(!LV.movers.length||p.st!==0)return;
   if(LV.solids.some(s=>!s.ow&&ov(box(p),[s.x+.05,s.y+.05,s.w-.1,s.h-.1])))die(-1,'crush')}
 function die(by,why){if(P.st)return;P.st=2;P.by=by;P.m='dead';P.dt=nowT();sfx(why==='water'?'splash':'die');burst(P.x,P.y-.4,'#fff',14);
   const who=by>=0&&S.pl[by]?S.pl[by].n:'';showMsg(why==='water'?(LV.w.fall||'Platsch!'):why==='st'?'Igitt, Gestank!':why==='gun'?'Abgeschossen!':why==='crush'?'Zerquetscht!':'Erwischt!',why==='gun'?(who?'von '+who:''):by===mySlot()?'von deiner eigenen Falle':who?'Falle von '+who:'',2200)}
+/* Traktor schon besetzt? (von mir oder einem anderen Spieler in dieser Runde) */
+function trTaken(i){if(P&&P.tractor&&P.tri===i)return true;return!!(S&&S.pl.some(pl=>{if(pl.p===myPeer)return false;const q=presOf(pl.p);return q&&q.pr===curRid&&q.tri===i}))}
 function nowT(){return(performance.now()-runT0)/1000}
 function runUpdate(dt){
   const T=nowT();if(!P||T<0)return;
@@ -798,6 +803,7 @@ function runUpdate(dt){
       if(it.t==='falle'){if(L.snap!=null&&T-L.snap>1.5){L.snap=null;L.trig=null}
         const zone=mapR(it,it.x+.1,it.y+.4,1.8,.6);if(L.trig==null&&L.snap==null&&ov(b,zone)){L.trig=T;sfx('click')}
         if(L.trig!=null&&L.snap==null&&T-L.trig>.33){L.snap=T;sfx('snap');if(ov(b,zone))die(it.o,'snap')}}});
+    if(!P.st&&!P.tractor)LV.items.forEach((it,i)=>{if(it.t==='traktor'&&!P.tractor&&!trTaken(i)&&ov(b,it.wr)){P.tractor=true;P.tri=i;Lof(i).taken=1;sfx('motor');burst(it.wr[0]+.5,it.wr[1]+.5,'#5bbd3c',10);showMsg('Eingestiegen!','Kein Wandklettern · Extrapunkte im Ziel',1500)}});
     if(!P.st&&P.y>H-.25)die(-1,'water');
     if(!P.st&&P.y>H+3)die(-1,'water');
     const f=LV.w.fl;if(!P.st&&ov(b,[f[0]-.6,f[1]-3,1.2,3])){P.st=1;P.ft=T;P.m='idle';sfx('fin');burst(f[0],f[1]-2,'#ffc21a',20);showMsg('Im Ziel!','',2000)}}
@@ -843,7 +849,7 @@ function draw(t){
   cx.fillStyle=w.water;cx.globalAlpha=.85;cx.beginPath();cx.moveTo(-OX/SC,H);for(let x=-OX/SC;x<=W+OX/SC+.5;x+=.5)cx.lineTo(x,H-.35+Math.sin(x*1.3+t*2)*.08);cx.lineTo(W+OX/SC+1,H+OY/SC+1);cx.lineTo(-OX/SC,H+OY/SC+1);cx.fill();cx.globalAlpha=1;
   const T=curPh==='run'?Math.max(0,nowT()):t;
   if(LV){for(const m of LV.movers)if(m.t==='lift')drawTrack(m,m.D);
-    LV.items.forEach((it,i)=>{cx.save();applyTf(cx,it);it.d.body(cx,it,T,local[i]);cx.restore()});
+    LV.items.forEach((it,i)=>{if(it.d.ride&&curPh==='run'&&trTaken(i))Lof(i).taken=1;cx.save();applyTf(cx,it);it.d.body(cx,it,T,local[i]);cx.restore()});
     LV.items.forEach((it,i)=>{if(!it.d.haz)return;const o=[];it.d.haz(it,T,Lof(i),o);cx.save();applyTf(cx,it);for(const h of o)drawHaz(h,t);cx.restore()});
     if(curPh==='run')drawShots()}
   booms=booms.filter(b=>performance.now()-b.t0<1100);for(const b of booms){const u=(performance.now()-b.t0)/1100;cx.globalAlpha=(1-u)*.85;cx.fillStyle=u<.15?'#fff6a8':'#ff9a1f';circ(cx,b.x,b.y,b.R*(.4+u*.8));cx.globalAlpha=(1-u)*.6;cx.fillStyle='#5a5f66';circ(cx,b.x,b.y-u*1.2,b.R*.5*(.5+u));cx.globalAlpha=1}
@@ -862,7 +868,7 @@ function draw(t){
       else{x=w.sp[0]+(i-1.5)*.7;y=w.sp[1];if(!q)alpha=.35}}
     if(st===2){alpha=.55;m='dead';const s=smooth['d'+pl.p+curRid]||(smooth['d'+pl.p+curRid]={t:t});y-=Math.min(2,(t-s.t)*1.2)}
     cx.fillStyle=SLOTC[i];cx.globalAlpha=.55*alpha;ell(cx,x,y-.02,.32,.07);cx.globalAlpha=1;
-    const tr=(curPh==='run'||curPh==='place'||curPh==='pick')&&st!==2&&leaders().includes(i);const gun=st!==2&&gunOf(i)&&(curPh==='run'||curPh==='place'||curPh==='pick');
+    let tr=false;if(curPh==='run'&&st!==2){if(pl.p===myPeer)tr=!!(P&&P.tractor);else{const q=presOf(pl.p);tr=!!(q&&q.pr===curRid&&fin(q.tri))}}const gun=st!==2&&gunOf(i)&&(curPh==='run'||curPh==='place'||curPh==='pick');
     const ph_=PANTS[pl.h]?pl.h:'keine',gb_=GLASSES[pl.b]?pl.b:'keine';if(tr){drawTractor(cx,x,y,f,t+i,m);drawChar(cx,pl.a,pl.o,x-.08*f,y-.5,f,t+i,'idle',alpha,0,ph_,gb_)}else drawChar(cx,pl.a,pl.o,x,y,f,t+i,m,alpha,1,ph_,gb_);if(gun)drawGun(cx,x+(tr?-.08*f:0),y-(tr?.5:0),f,curPh==='run'&&nowT()>=5);labels.push([x,tr?y-.3:y,pl.n,i,pl.p===myPeer])})}
   else if(!G){menuScene(t)}
   // Partikel
@@ -900,12 +906,12 @@ function checkTurn(){const coarse=matchMedia('(pointer:coarse)').matches;$('turn
 addEventListener('resize',checkTurn);
 
 function enterPhase(){
-  curRid=S.rid;const prev=curPh;curPh=S.ph;buildLevel();local={};shots=[];seenShots={};lastShot=-9;pickSel=null;placed=null;myItem=null;ghost=null;P=null;inp.jp=0;
+  curRid=S.rid;const prev=curPh;curPh=S.ph;$('lobby').classList.remove('peek');buildLevel();local={};shots=[];seenShots={};lastShot=-9;pickSel=null;placed=null;myItem=null;ghost=null;P=null;inp.jp=0;
   const k=mySlot();
   if(curPh==='place'&&k>=0){const ti=S.tk[k];myItem=ti!=null&&ti>=0?S.of[ti]:null;if(myItem&&ITEMS[myItem]){gRot=(ITEMS[myItem].rot||[0])[0];ghost=findFree(myItem,gRot)}else myItem=null;
     itemIcon($('picon'),myItem||'stein',gRot);showMsg(myItem?'Platzieren!':'Zuschauen','',1400)}
   if(curPh==='run'){if(Array.isArray(S.bx)&&S.bx.length){booms=S.bx.filter(b=>Array.isArray(b)&&b.slice(0,3).every(fin)).map(b=>({x:b[0],y:b[1],R:b[2],t0:performance.now()}));if(booms.length){sfx('boom');for(const b of booms)burst(b.x,b.y,'#ff9a1f',26)}}
-    runT0=performance.now()+3000;lastCount=4;if(k>=0){P=spawnP(k);P.tractor=leaders().includes(k)}}
+    runT0=performance.now()+3000;lastCount=4;if(k>=0){P=spawnP(k);P.tractor=false;P.tri=null}}
   if(curPh==='pick'){showMsg('Runde '+(S.rd||1),S.solo?'Übungsmodus':'',1300)}
   if(curPh==='score')sfx('phase');if(curPh==='win')sfx('win');if(curPh==='pick'||curPh==='place')sfx('phase');
   if(curPh==='lobby')hideMsg();
@@ -923,14 +929,14 @@ function refreshUI(){
     let h=S.pl.map((p,i)=>`<div class="pl" style="border-color:${SLOTC[i]}">${avHTML(p.a,p.o,'',112,p.h,p.b)}${esc(p.n)}${p.p===myPeer?' (du)':''}</div>`).join('');
     for(let i=S.pl.length;i<4;i++)h+=`<div class="pl empty">frei</div>`;$('lplayers').innerHTML=h;hydrate($('lplayers'));
     const wk=Object.keys(WORLDS);
-    const o=O();const rules=`Im Ziel +${o.pf}, Erster zusätzlich +${o.pb}, Fallen-Treffer +${o.pk}, Sieg bei ${o.tgt} Punkten. Kommen alle an, gibt es keine Punkte fürs Ankommen.`;
+    const o=O();const rules=`Im Ziel +${o.pf}, Erster zusätzlich +${o.pb}, Fallen-Treffer +${o.pk}, Sieg bei ${o.tgt} Punkten. Kommen alle an, gibt es keine Punkte fürs Ankommen. Wer im Rasenmäher-Traktor ankommt, bekommt +${o.pt}.`;
     const step=(k,l)=>`<div class="stp"><span>${l}</span><button data-o="${k}" data-d="-1" aria-label="${l} weniger">−</button><b>${o[k]}</b><button data-o="${k}" data-d="1" aria-label="${l} mehr">+</button></div>`;
     $('lhost').innerHTML=amHost?`<div class="lbl" style="margin-top:0">Spielwelt</div><div class="row">${wk.map(k=>`<button data-w="${k}" class="${k===S.w?'yel':''}">${esc(WORLDS[k].n)}${WORLDS[k].hard?' <small class="hard">schwer</small>':''}</button>`).join('')}</div>
-      <div class="lbl">Regeln</div><div class="row"><button data-t="col" class="${o.col?'yel':''}">Zusammenstoßen: ${o.col?'an':'aus'}</button><button data-t="hc" class="${o.hc?'yel':''}">René-Modus: ${o.hc?'an':'aus'}</button><button data-t="gun" class="${o.gun?'yel':''}">Luftgewehr: ${o.gun?'an':'aus'}</button></div>
+      <div class="lbl">Regeln</div><div class="row"><button data-t="col" class="${o.col?'yel':''}">Zusammenstoßen: ${o.col?'an':'aus'}</button><button data-t="gun" class="${o.gun?'yel':''}">Luftgewehr: ${o.gun?'an':'aus'}</button></div>
       <div class="lbl">Gegenstände <span class="note">(${ITEM_IDS.length-o.dis.length} von ${ITEM_IDS.length} dabei)</span></div><div class="itg">${ITEM_IDS.map(k=>`<button class="itc${o.dis.includes(k)?' off':''}" data-ito="${k}" aria-pressed="${!o.dis.includes(k)}"><canvas width="80" height="80" data-it="${k}"></canvas>${esc(ITEMS[k].n)}</button>`).join('')}</div><div class="row" style="margin-top:6px"><button id="allit" ${o.dis.length?'':'disabled'}>Alle auswählen</button></div>
-      <div class="lbl">Punkte</div><div class="stps">${step('pf','Im Ziel')}${step('pb','Bonus Erster')}${step('pk','Pro Fallen-Treffer')}${step('tgt','Punkte zum Sieg')}</div>
-      <div class="row" style="margin-top:12px"><button class="go" id="startb" style="flex:1" ${S.pl.length<2?'disabled':''}>Los geht's${S.pl.length<2?' (mind. 2 Spieler)':''}</button></div><div class="note">${rules}${o.hc?' René-Modus: Wer führt, sitzt im Traktor und kann nicht an Wänden klettern.':''}${o.gun?' '+GUNTXT:''}</div>`
-      :`<div class="note" style="font-size:15px">Welt: <b>${esc(worldOf(S.w).n)}</b>${worldOf(S.w).hard?' (schwer)':''} · Zusammenstoßen ${o.col?'an':'aus'} · René-Modus ${o.hc?'an':'aus'} · Luftgewehr ${o.gun?'an':'aus'}</div><div class="note">${rules}${o.hc?' René-Modus: Wer führt, sitzt im Traktor und kann nicht an Wänden klettern.':''}${o.gun?' '+GUNTXT:''}</div><div class="note">${o.dis.length?'Nicht dabei: '+o.dis.map(k=>esc(ITEMS[k].n)).join(', '):'Alle Gegenstände sind dabei.'}</div><div class="note" style="font-size:15px">Warte, bis der Gastgeber startet …</div>`;
+      <div class="lbl">Punkte</div><div class="stps">${step('pf','Im Ziel')}${step('pb','Bonus Erster')}${step('pk','Pro Fallen-Treffer')}${step('pt','Traktor-Bonus')}${step('tgt','Punkte zum Sieg')}</div>
+      <div class="row" style="margin-top:12px"><button class="go" id="startb" style="flex:1" ${S.pl.length<1?'disabled':''}>Los geht's${S.pl.length<2?' (alleine)':''}</button></div><div class="note">${rules}${o.gun?' '+GUNTXT:''}</div>`
+      :`<div class="note" style="font-size:15px">Welt: <b>${esc(worldOf(S.w).n)}</b>${worldOf(S.w).hard?' (schwer)':''} · Zusammenstoßen ${o.col?'an':'aus'} · Luftgewehr ${o.gun?'an':'aus'}</div><div class="note">${rules}${o.gun?' '+GUNTXT:''}</div><div class="note">${o.dis.length?'Nicht dabei: '+o.dis.map(k=>esc(ITEMS[k].n)).join(', '):'Alle Gegenstände sind dabei.'}</div><div class="note" style="font-size:15px">Warte, bis der Gastgeber startet …</div>`;
     hydrate($('lhost'));
   }
   if(curPh==='pick'){const k=mySlot();
@@ -951,9 +957,9 @@ function refreshUI(){
 function renderScore(){const r=S.res;if(!r)return;const k=mySlot();
   const sub=S.solo?'Übungsrunde. Punkte gibt es nur im Mehrspieler.':r.af?'Alle im Ziel: zu einfach! Keine Punkte fürs Ankommen.':r.nf===0?'Niemand hat es geschafft!':`${esc(S.pl[r.first]?.n||'')} war am schnellsten.`;
   $('scorec').innerHTML=`<div class="hdr"><h2 style="font-size:30px">Runde ${S.rd}</h2><div class="timer">${S.tr}</div></div><div class="sub">${sub}</div>`+
-   S.pl.map((p,i)=>{const pt=r.pts[i]||[0,0,0],b=r.before[i]|0,tot=S.sc[i]|0;const tg=O().tgt;const pc=v=>Math.min(100,v/tg*100);const why=[pt[1]?`Erster +${pt[1]}`:'',pt[0]?`Ziel +${pt[0]}`:'',pt[2]?`Fallen +${pt[2]}`:'',r.st[i]===2?'erwischt':'',r.st[i]===0?'nicht angekommen':'',r.got&&r.got[i]?'bekommt das Luftgewehr!':''].filter(Boolean).join(' · ');
-    return `<div class="srow">${avHTML(p.a,p.o,SLOTC[i],88,p.h,p.b)}<div><div class="sname">${esc(p.n)}${i===k?' (du)':''}</div><div class="bar"><span style="width:${pc(b)}%;background:${SLOTC[i]};opacity:.5"></span><span style="width:${pc(pt[0])}%;background:${SLOTC[i]}"></span><span style="width:${pc(pt[1])}%;background:#ffc21a"></span><span style="width:${pc(pt[2])}%;background:#22303a"></span><i class="goal"></i></div><div class="why">${esc(why)}</div></div><div class="stot">${tot}</div></div>`}).join('')+
-   (S.solo?'':`<div class="note">Sieg bei ${O().tgt} Punkten. Gelb = Erster, dunkel = Fallen-Treffer.${O().hc&&leaders().length?' Im Traktor: '+leaders().map(i=>esc(S.pl[i].n)).join(', ')+'.':''}</div>`);
+   S.pl.map((p,i)=>{const pt=r.pts[i]||[0,0,0,0],b=r.before[i]|0,tot=S.sc[i]|0;const tg=O().tgt;const pc=v=>Math.min(100,v/tg*100);const why=[pt[1]?`Erster +${pt[1]}`:'',pt[0]?`Ziel +${pt[0]}`:'',pt[2]?`Fallen +${pt[2]}`:'',pt[3]?`Traktor +${pt[3]}`:'',r.st[i]===2?'erwischt':'',r.st[i]===0?'nicht angekommen':'',r.got&&r.got[i]?'bekommt das Luftgewehr!':''].filter(Boolean).join(' · ');
+    return `<div class="srow">${avHTML(p.a,p.o,SLOTC[i],88,p.h,p.b)}<div><div class="sname">${esc(p.n)}${i===k?' (du)':''}</div><div class="bar"><span style="width:${pc(b)}%;background:${SLOTC[i]};opacity:.5"></span><span style="width:${pc(pt[0])}%;background:${SLOTC[i]}"></span><span style="width:${pc(pt[1])}%;background:#ffc21a"></span><span style="width:${pc(pt[2])}%;background:#22303a"></span><span style="width:${pc(pt[3]||0)}%;background:#3aa335"></span><i class="goal"></i></div><div class="why">${esc(why)}</div></div><div class="stot">${tot}</div></div>`}).join('')+
+   (S.solo?'':`<div class="note">Sieg bei ${O().tgt} Punkten. Gelb = Erster, dunkel = Fallen-Treffer, grün = Traktor-Bonus.</div>`);
   hydrate($('scorec'))}
 function renderWin(){const i=S.win,p=S.pl[i];if(!p)return;
   $('winc').innerHTML=`<canvas class="champ" width="280" height="280" data-av="${esc(p.a)}|krone|${SLOTC[i]}|${esc(p.h||'keine')}|${esc(p.b||'keine')}"></canvas><h2>${esc(p.n)} gewinnt!</h2><div class="sub">${S.pl.map((q,j)=>`${esc(q.n)}: ${S.sc[j]|0}`).join(' · ')}</div>`+
@@ -967,7 +973,7 @@ document.addEventListener('click',e=>{
   const tg=e.target.closest('[data-t]');if(tg&&amHost&&HS&&HS.ph==='lobby'){HS.opt={...O(HS)};const k=tg.dataset.t;HS.opt[k]=HS.opt[k]?0:1;sfx('pick');return}
   const st_=e.target.closest('[data-o]');if(st_&&amHost&&HS&&HS.ph==='lobby'){const k=st_.dataset.o;if(!OPTR[k])return;HS.opt={...O(HS)};HS.opt[k]=clamp(HS.opt[k]+(+st_.dataset.d),OPTR[k][0],OPTR[k][1]);sfx('rot');return}
   const w=e.target.closest('[data-w]');if(w&&amHost&&HS&&HS.ph==='lobby'){HS.w=WORLDS[w.dataset.w]?w.dataset.w:'wiese';sfx('pick');buildLevel();bgKey='';return}
-  if(e.target.closest('#startb')&&amHost&&HS.pl.length>=2){HS.sc=HS.pl.map(()=>0);HS.gn=HS.pl.map(()=>0);HS.sk=HS.pl.map(()=>0);HS.it=[];HS.rd=0;HS.win=-1;HS.res=null;setPhase('pick',20000);return}
+  if(e.target.closest('#startb')&&amHost&&HS.pl.length>=1){HS.sc=HS.pl.map(()=>0);HS.gn=HS.pl.map(()=>0);HS.sk=HS.pl.map(()=>0);HS.it=[];HS.rd=0;HS.win=-1;HS.res=null;setPhase('pick',20000);return}
   if(e.target.closest('#againb')&&amHost){HS.opt={...O(HS)};HS.it=[];HS.sc=[];HS.gn=[];HS.sk=[];HS.win=-1;HS.rd=0;HS.res=null;HS.ph='lobby';HS.rid++;return}
   const pc=e.target.closest('[data-p]');if(pc&&curPh==='pick'&&!pickDone()){pickSel=+pc.dataset.p;sfx('pick');refreshUI()}
 });
